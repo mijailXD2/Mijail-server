@@ -1,6 +1,6 @@
 {
   "server_url": "https://ezgxc-193-151-160-144.run.pinggy-free.link",
-  "server_version": "2.3",
+  "server_version": "2.4",
   "min_app_code": 47,
   "mantenimiento": false,
   "mensaje": "",
@@ -13,5 +13,5 @@
     "sha256": true,
     "manga": true
   },
-  "actualizado": "2026-12-28T21:18:42Z"
+  "actualizado": "2026-12-28T22:20:24Z"
 }
