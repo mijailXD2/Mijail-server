@@ -1,6 +1,6 @@
 {
   "server_url": "https://efitz-2800-620-3d01-7573-9a03-58a1-5203-4305.free.pinggy.net",
-  "server_version": "2.2",
+  "server_version": "2.3",
   "min_app_code": 47,
   "mantenimiento": false,
   "mensaje": "",
@@ -13,5 +13,5 @@
     "sha256": true,
     "manga": true
   },
-  "actualizado": "2026-12-28T21:07:23Z"
+  "actualizado": "2026-12-28T21:18:42Z"
 }
