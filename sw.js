@@ -2,7 +2,7 @@
 
 // Shell estable de la PWA. Solo cachea archivos propios de GitHub Pages;
 // nunca intercepta el túnel, videos, API ni audio.
-const CACHE = 'liwa-shell-v3';
+const CACHE = 'liwa-shell-v4';
 const SHELL = [
   './',
   './index.html',
@@ -12,7 +12,11 @@ const SHELL = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './fonts/manrope-latin.woff2',
+  './fonts/instrument-serif-latin.woff2',
+  './fonts/instrument-serif-italic-latin.woff2',
+  './img/hero.webp'
 ];
 
 self.addEventListener('install', (event) => {
@@ -69,7 +73,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML, JS y manifest: red primero para recibir actualizaciones, caché como respaldo.
+  // HTML, JS, fuentes y manifest: red primero para recibir actualizaciones, caché como respaldo.
   event.respondWith(
     fetch(req)
       .then((res) => {

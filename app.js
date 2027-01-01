@@ -142,7 +142,7 @@ async function main() {
   }
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
     });
   }
 
@@ -314,6 +314,10 @@ async function main() {
   const contadorCaps = document.getElementById("contadorCaps");
   const buscador = document.getElementById("buscador");
   const contadorVistos = document.getElementById("contadorVistos");
+  const barraProgreso = document.getElementById("barraProgreso");
+  const progresoTrack = barraProgreso ? barraProgreso.parentElement : null;
+  const btnContinuar = document.getElementById("btnContinuar");
+  const heroEpisodio = document.getElementById("heroEpisodio");
   const sinResultados = document.getElementById("sinResultados");
   const btnUltimoCap = document.getElementById("btnUltimoCap");
   const ultimoCapInfo = document.getElementById("ultimoCapInfo");
@@ -337,11 +341,13 @@ async function main() {
 
   contadorCaps.textContent = `${CAPITULOS.length} capítulos`;
 
-  if (PORTADA_ARCHIVO) {
-    portadaEl.src = encodeURI(PORTADA_ARCHIVO);
-    portadaEl.onerror = () => { portadaEl.parentElement.style.display = "none"; };
-  } else {
-    portadaEl.parentElement.style.display = "none";
+  if (portadaEl) {
+    if (PORTADA_ARCHIVO) {
+      portadaEl.src = encodeURI(PORTADA_ARCHIVO);
+      portadaEl.onerror = () => { portadaEl.parentElement.style.display = "none"; };
+    } else {
+      portadaEl.parentElement.style.display = "none";
+    }
   }
 
   // --- Progreso "Vistos" (localStorage) ---
@@ -362,6 +368,17 @@ async function main() {
 
   function actualizarContadorVistos() {
     contadorVistos.innerHTML = `<strong>${vistos.size}</strong>/${CAPITULOS.length} vistos`;
+    const pct = CAPITULOS.length ? Math.round((vistos.size / CAPITULOS.length) * 100) : 0;
+    if (barraProgreso) barraProgreso.style.width = pct + "%";
+    if (progresoTrack) {
+      progresoTrack.setAttribute("aria-valuenow", String(vistos.size));
+      progresoTrack.setAttribute("aria-valuemax", String(CAPITULOS.length));
+    }
+  }
+
+  function etiquetaHero(item) {
+    const t = item.temporada || 1;
+    return t === 4 ? `Especial · ${item.cap}` : `T${t} · E${item.cap}`;
   }
 
   // --- Reproductor ---
@@ -424,6 +441,7 @@ async function main() {
     localStorage.setItem(STORAGE_KEY, String(idx));
     player.src = mediaUrl(item.archivo);
     estadoCap.textContent = `${reproducir ? "Reproduciendo" : "Seleccionado"}: ${etiquetaCap(item)}`;
+    if (heroEpisodio) heroEpisodio.textContent = etiquetaHero(item);
     btnSiguiente.disabled = idx >= CAPITULOS.length - 1;
     actualizarInfoUltimoCap();
 
@@ -536,20 +554,58 @@ async function main() {
     } catch (e) {}
   });
 
-  // --- Búsqueda ---
+  // --- Búsqueda y filtro por temporada ---
+  let temporadaActiva = "all";
+  const filterChips = Array.from(document.querySelectorAll(".filter-chip"));
+  const seasonCards = Array.from(document.querySelectorAll(".season-card"));
+
   function aplicarFiltro() {
     const q = buscador.value.trim().toLowerCase();
     let visibles = 0;
     CAPITULOS.forEach((item, i) => {
       const texto = `${etiquetaCap(item)} temporada ${item.temporada || 1} cap ${item.cap} ${item.archivo}`.toLowerCase();
-      const coincide = !q || texto.includes(q) || String(item.cap) === q;
+      const cumpleTemporada = temporadaActiva === "all" || String(item.temporada || 1) === temporadaActiva;
+      const coincide = cumpleTemporada && (!q || texto.includes(q) || String(item.cap) === q);
+      const wrap = botones[i].parentElement;
       botones[i].style.display = coincide ? "" : "none";
       toggles[i].style.display = coincide ? "" : "none";
+      if (wrap) wrap.style.display = coincide ? "" : "none";
       if (coincide) visibles++;
     });
+    if (contadorCaps) {
+      const filtrando = temporadaActiva !== "all" || q.length > 0;
+      contadorCaps.textContent = filtrando
+        ? `${visibles} de ${CAPITULOS.length} capítulos`
+        : `${CAPITULOS.length} capítulos`;
+    }
     sinResultados.style.display = visibles === 0 ? "block" : "none";
   }
 
+  function activarTemporada(valor, desplazar) {
+    temporadaActiva = String(valor || "all");
+    filterChips.forEach((chip) => {
+      const activo = String(chip.dataset.temporada || "all") === temporadaActiva;
+      chip.classList.toggle("activo", activo);
+      chip.setAttribute("aria-pressed", activo ? "true" : "false");
+    });
+    seasonCards.forEach((card) => {
+      const activo = String(card.dataset.temporada || "all") === temporadaActiva;
+      card.classList.toggle("activo", activo);
+      card.setAttribute("aria-pressed", activo ? "true" : "false");
+    });
+    aplicarFiltro();
+    if (desplazar) {
+      const destino = document.getElementById("capitulos");
+      if (destino) destino.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  filterChips.forEach((chip) => {
+    chip.addEventListener("click", () => activarTemporada(chip.dataset.temporada || "all", false));
+  });
+  seasonCards.forEach((card) => {
+    card.addEventListener("click", () => activarTemporada(card.dataset.temporada || "all", true));
+  });
   buscador.addEventListener("input", aplicarFiltro);
 
   // --- Construir capítulos ---
@@ -566,14 +622,25 @@ async function main() {
       const miniatura = document.createElement("img");
       miniatura.className = "cap-thumb";
       miniatura.alt = "";
+      miniatura.width = 480;
+      miniatura.height = 270;
       miniatura.loading = "lazy";
+      miniatura.decoding = "async";
       miniatura.src = mediaUrl(`thumbs/${prefijo}${String(item.cap).padStart(2, "0")}.jpg`);
       miniatura.onerror = () => miniatura.remove();
       btn.appendChild(miniatura);
     }
-    const btnTxt = document.createElement("span");
-    btnTxt.textContent = etiquetaCap(item);
-    btn.appendChild(btnTxt);
+    const info = document.createElement("span");
+    info.className = "cap-info";
+    const badge = document.createElement("span");
+    badge.className = "cap-badge";
+    badge.textContent = temporadaActiva === "all" ? etiquetaHero(item) : `${(item.temporada === 4 ? "Especial" : "Capítulo")} ${item.cap}`;
+    const titulo = document.createElement("span");
+    titulo.className = "cap-title";
+    titulo.textContent = item.titulo || etiquetaCap(item);
+    info.appendChild(badge);
+    info.appendChild(titulo);
+    btn.appendChild(info);
     btn.addEventListener("click", () => seleccionarCapitulo(idx, true));
 
     const toggle = document.createElement("button");
@@ -596,6 +663,18 @@ async function main() {
     toggles.push(toggle);
   });
 
+  aplicarFiltro();
+
+  if (btnContinuar) {
+    btnContinuar.addEventListener("click", () => {
+      const idx = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10);
+      const seguro = Number.isNaN(idx) ? 0 : Math.min(Math.max(idx, 0), CAPITULOS.length - 1);
+      seleccionarCapitulo(seguro, true);
+      const reproductor = document.querySelector(".reproductor-box");
+      if (reproductor) reproductor.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }
+
   btnSiguiente.addEventListener("click", () => {
     if (indiceActual + 1 < CAPITULOS.length) {
       seleccionarCapitulo(indiceActual + 1, true);
@@ -617,7 +696,10 @@ async function main() {
   };
   tabBtns.forEach((tab) => {
     tab.addEventListener("click", () => {
-      tabBtns.forEach((t) => t.classList.remove("activo"));
+      tabBtns.forEach((t) => {
+        t.classList.remove("activo");
+        t.setAttribute("aria-selected", t === tab ? "true" : "false");
+      });
       tab.classList.add("activo");
       Object.keys(panels).forEach((k) => panels[k].classList.toggle("activo", k === tab.dataset.tab));
     });
@@ -650,6 +732,7 @@ async function main() {
   const NOMBRE_KEY = "kaguya_s1_nombre";
   const sala = { activa: false, codigo: "", sesion: "", nombre: "", cupo: 0, ctrl: null, ultimo: null, silencioHasta: 0 };
   const btnSala = document.getElementById("btnSala");
+  const btnSalaLabel = document.getElementById("btnSalaLabel");
   const salaOverlay = document.getElementById("salaOverlay");
   const salaBarra = document.getElementById("salaBarra");
   const salaChatBox = document.getElementById("salaChat");
@@ -710,7 +793,8 @@ async function main() {
     salaBarra.hidden = false;
     salaChatBox.hidden = false;
     salaControl.textContent = "";
-    btnSala.textContent = "👥 Sala activa";
+    if (btnSalaLabel) btnSalaLabel.textContent = "Sala activa";
+    else btnSala.textContent = "Sala activa";
     document.getElementById("salaCodigoTxt").textContent = d.codigo;
 
     sala.erroresConexion = 0;
@@ -890,8 +974,9 @@ async function main() {
   function mostrarReanudar() {
     if (btnReanudar) return;
     btnReanudar = document.createElement("button");
-    btnReanudar.className = "btn-accion btn-op";
-    btnReanudar.textContent = "▶ Unirme a la reproducción";
+    btnReanudar.type = "button";
+    btnReanudar.className = "btn btn-primary btn-sm";
+    btnReanudar.textContent = "Unirme a la reproducción";
     btnReanudar.addEventListener("click", () => {
       player.play().catch(() => {});
       btnReanudar.remove();
@@ -909,7 +994,8 @@ async function main() {
     salaMensajes.innerHTML = "";
     salaParticipantes.textContent = "";
     salaControl.textContent = "";
-    btnSala.textContent = "👥 Sala";
+    if (btnSalaLabel) btnSalaLabel.textContent = "Sala";
+    else btnSala.textContent = "Sala";
     if (btnReanudar) { btnReanudar.remove(); btnReanudar = null; }
   }
 
@@ -917,14 +1003,21 @@ async function main() {
   document.getElementById("salaCrear").addEventListener("click", () => entrarSala(false));
   document.getElementById("salaUnir").addEventListener("click", () => entrarSala(true));
   document.getElementById("salaCerrar").addEventListener("click", cerrarModalSala);
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !salaOverlay.hidden) {
+      ev.preventDefault();
+      cerrarModalSala();
+    }
+  });
   document.getElementById("salaSalir").addEventListener("click", salirSala);
   document.getElementById("salaCopiar").addEventListener("click", () => {
     const codigo = sala.codigo;
     (navigator.clipboard ? navigator.clipboard.writeText(codigo) : Promise.reject())
       .then(() => {
-        const b = document.getElementById("salaCopiar");
-        b.textContent = "✓ Copiado";
-        setTimeout(() => { b.textContent = "Copiar código"; }, 1500);
+        const etiqueta = document.getElementById("salaCopiarLabel") || document.getElementById("salaCopiar");
+        if (!etiqueta) return;
+        etiqueta.textContent = "Copiado";
+        setTimeout(() => { etiqueta.textContent = "Copiar código"; }, 1500);
       })
       .catch(() => prompt("Copia el código:", codigo));
   });
@@ -1038,8 +1131,9 @@ async function main() {
 
       const fanbookPortada = document.querySelector(".fanbook-portada");
       if (fanbookPortada) {
-        fanbookPortada.src = mediaUrl("fanbook-01-portada.jpg");
-        fanbookPortada.onerror = () => { fanbookPortada.style.display = "none"; };
+        const portadaRemota = new Image();
+        portadaRemota.onload = () => { fanbookPortada.src = portadaRemota.src; };
+        portadaRemota.src = mediaUrl("fanbook-01-portada.jpg");
       }
       document.getElementById("linkManga").href = SERVER_URL + "/manga";
 
@@ -1048,6 +1142,8 @@ async function main() {
         if (toastActual) toastActual.remove();
         toastActual = document.createElement("div");
         toastActual.className = "pwa-toast";
+        toastActual.setAttribute("role", "status");
+        toastActual.setAttribute("aria-live", "polite");
         toastActual.textContent = texto;
         document.body.appendChild(toastActual);
         setTimeout(() => { if (toastActual) { toastActual.remove(); toastActual = null; } }, 7000);

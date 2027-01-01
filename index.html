@@ -3,469 +3,632 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0c0e14" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0a0910" />
+  <meta name="description" content="Love is War: Kaguya-sama. Mira la serie, las películas live action, lee el manga y el fanbook, y entra a salas para ver juntos." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Love is War" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
-  <title>catálogo love is war</title>
+  <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="img/hero.webp" as="image" type="image/webp" fetchpriority="high" />
+  <title>Love is War · Kaguya-sama</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    @font-face {
+      font-family: "Instrument Serif";
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url("fonts/instrument-serif-latin.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Instrument Serif";
+      font-style: italic;
+      font-weight: 400;
+      font-display: swap;
+      src: url("fonts/instrument-serif-italic-latin.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Manrope";
+      font-style: normal;
+      font-weight: 400 800;
+      font-display: swap;
+      src: url("fonts/manrope-latin.woff2") format("woff2");
+    }
+
+    :root {
+      color-scheme: dark;
+      --bg: #0a0910;
+      --surface: #13111a;
+      --surface-2: #1a1724;
+      --surface-3: #241f31;
+      --line: #2b2538;
+      --line-strong: #443b58;
+      --ink: #f6efe6;
+      --ink-2: #d3c9da;
+      --muted: #a99fb5;
+      --crimson: #d7234c;
+      --crimson-hover: #b81d3f;
+      --crimson-soft: rgba(215, 35, 76, 0.16);
+      --gold: #e6c27a;
+      --gold-soft: rgba(230, 194, 122, 0.14);
+      --jade: #42d6a4;
+      --jade-soft: rgba(66, 214, 164, 0.14);
+      --danger: #ff6b81;
+      --wrap: 1140px;
+      --pad: clamp(16px, 4vw, 32px);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --shadow-1: 0 18px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 84px;
+      -webkit-text-size-adjust: 100%;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
     body {
       margin: 0;
-      background: #0c0e14;
-      color: #f4f6fb;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      padding-top: env(safe-area-inset-top);
+      overflow-x: hidden;
     }
-    .contenedor {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 16px;
-      padding-bottom: 40px;
+    img, svg, video { max-width: 100%; }
+    img { height: auto; }
+    button, input, select, textarea { font: inherit; }
+    a { color: inherit; }
+    ::selection { background: var(--crimson); color: #fff; }
+    [hidden] { display: none !important; }
+    :focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
     }
-    .seccion-anime {
-      display: flex;
-      gap: 16px;
-      align-items: center;
-      background: #161a24;
-      border: 1px solid #252b3b;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-    .portada-box {
-      width: 105px;
-      aspect-ratio: 701 / 1000;
-      border-radius: 10px;
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
       overflow: hidden;
-      background: #202636;
-      flex-shrink: 0;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
-    .portada-box img {
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 200;
+      transform: translateY(-160%);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.18s var(--ease-out);
+    }
+    .skip-link:focus-visible { transform: translateY(0); }
+    .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: middle; }
+    .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding-inline: var(--pad); }
+
+    /* ---------- Botones y controles ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: "Manrope", system-ui, sans-serif;
+      font-size: 0.875rem;
+      font-weight: 700;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.12s ease;
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+    .btn-soft { background: var(--surface-2); border-color: var(--line); color: var(--ink); }
+    .btn-ghost { background: transparent; border-color: var(--line-strong); color: var(--ink-2); }
+    .btn-outline { background: rgba(10, 9, 16, 0.55); border-color: rgba(246, 239, 230, 0.55); color: var(--ink); }
+    .btn-danger-ghost { background: transparent; border-color: rgba(255, 107, 129, 0.45); color: #ffb3c1; }
+    .btn-sm { min-height: 44px; padding: 0 14px; font-size: 0.8125rem; }
+    .btn-lg { min-height: 50px; padding: 0 22px; font-size: 0.9375rem; }
+
+    /* ---------- Cabecera ---------- */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 9, 16, 0.96);
+      border-bottom: 1px solid var(--line);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      min-height: 66px;
+      padding-block: 10px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      text-decoration: none;
+      flex: none;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex: none;
+      background: var(--crimson);
+      color: #fff;
+      border: 1px solid var(--gold);
+      box-shadow: inset 0 0 0 2px rgba(10, 9, 16, 0.35);
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.3rem;
+      line-height: 1;
+      letter-spacing: 0.01em;
+    }
+    .brand-copy { display: flex; flex-direction: column; min-width: 0; }
+    .brand-name {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.45rem;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand-sub {
+      color: var(--muted);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-inline: auto;
+    }
+    .site-nav a {
+      color: var(--ink-2);
+      text-decoration: none;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 10px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+    /* ---------- Estado de conexión ---------- */
+    .status-strip {
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+    .status-inner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-block: 10px;
+    }
+    .pwa-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 28px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .pwa-chip::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex: none;
+    }
+    .pwa-chip.verde { background: var(--jade-soft); border-color: rgba(66, 214, 164, 0.4); color: #a9f2da; }
+    .pwa-chip.verde::before { background: var(--jade); }
+    .pwa-chip.rojo { background: rgba(255, 107, 129, 0.12); border-color: rgba(255, 107, 129, 0.38); color: #ffc1cc; }
+    .pwa-chip.rojo::before { background: var(--danger); }
+    .pwa-server {
+      flex: 1 1 200px;
+      min-width: 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+    .pwa-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pwa-profile input {
+      width: 128px;
+      min-height: 36px;
+      background: var(--bg);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      color: var(--ink);
+      padding: 6px 12px;
+      font-size: 0.8125rem;
+      outline: none;
+    }
+    .pwa-profile input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      margin-top: 20px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      min-height: 460px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .hero-art { position: absolute; inset: 0; }
+    .hero-art img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center 30%;
       display: block;
     }
-    .titulo-anime h1 {
-      margin: 0 0 6px;
-      font-size: 1.25rem;
-      line-height: 1.25;
+    .hero-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(10, 9, 16, 0.96) 0%, rgba(10, 9, 16, 0.82) 38%, rgba(10, 9, 16, 0.38) 74%, rgba(10, 9, 16, 0.64) 100%),
+        linear-gradient(0deg, rgba(10, 9, 16, 0.92) 0%, rgba(10, 9, 16, 0.1) 55%, rgba(10, 9, 16, 0.35) 100%);
     }
-    .sub-info {
-      font-size: 0.85rem;
-      color: #94a3b8;
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(140px, 0.65fr);
+      gap: clamp(20px, 4vw, 48px);
+      align-items: end;
+      padding: clamp(24px, 5vw, 52px);
     }
-    .sub-info strong {
-      color: #e2e8f0;
+    .hero-copy { min-width: 0; max-width: 640px; }
+    .hero h1 {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(3.1rem, 8vw, 5.7rem);
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
     }
+    .hero h1 span {
+      display: block;
+      font-family: "Manrope", system-ui, sans-serif;
+      font-size: clamp(0.78rem, 1.2vw, 0.95rem);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .hero-lead {
+      margin: 16px 0 0;
+      max-width: 56ch;
+      color: var(--ink-2);
+      font-size: clamp(0.95rem, 1.4vw, 1.06rem);
+      line-height: 1.6;
+      text-wrap: pretty;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(19, 17, 26, 0.72);
+      border: 1px solid rgba(246, 239, 230, 0.16);
+      color: var(--ink-2);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .btn-episodio {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(10, 9, 16, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-poster {
+      justify-self: end;
+      width: min(210px, 100%);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(246, 239, 230, 0.22);
+      box-shadow: var(--shadow-1);
+      transform: rotate(2deg);
+      background: var(--surface-2);
+    }
+    .hero-poster img { display: block; width: 100%; height: auto; aspect-ratio: 460 / 656; object-fit: cover; }
+
+    /* ---------- Secciones ---------- */
+    .section { margin-top: clamp(34px, 5.5vw, 60px); scroll-margin-top: 84px; }
+    .watch-section { margin-top: 24px; scroll-margin-top: 84px; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(1.95rem, 3.2vw, 2.55rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+    .section-sub {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+    .section-note {
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Reproductor ---------- */
+    .watch-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 20px;
+      align-items: start;
+    }
+    .watch-main { min-width: 0; }
+    .watch-side { min-width: 0; }
     .reproductor-box {
       background: #000;
-      border-radius: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
       overflow: hidden;
-      border: 1px solid #252b3b;
-      margin-bottom: 18px;
+      box-shadow: var(--shadow-1);
     }
-    video {
+    .reproductor-box video {
       width: 100%;
-      max-height: 68vh;
+      aspect-ratio: 16 / 9;
+      max-height: 72vh;
       display: block;
       background: #000;
+      object-fit: contain;
     }
     .barra-controles {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
-      background: #141822;
-      border-top: 1px solid #232938;
-      font-size: 0.9rem;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+    .now-info { min-width: 0; flex: 1 1 220px; }
+    .now-label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 3px;
     }
     .estado-cap {
-      color: #e2e8f0;
+      color: var(--ink);
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
     }
     .acciones-cap {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
+      gap: 8px;
     }
-    .btn-accion {
-      background: #22293a;
-      color: #fff;
-      border: 1px solid #333e57;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.85rem;
+    .switch-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 4px;
+      color: var(--ink-2);
+      font-size: 0.8125rem;
       font-weight: 600;
       cursor: pointer;
-    }
-    .btn-accion:hover:not(:disabled) {
-      background: #2e374d;
-    }
-    .btn-accion:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .btn-op {
-      background: #6d28d9;
-      border-color: #a78bfa;
-    }
-    .btn-op:hover:not(:disabled) {
-      background: #7c3aed;
-    }
-    .btn-ed {
-      background: #b45309;
-      border-color: #f59e0b;
-    }
-    .btn-ed:hover:not(:disabled) {
-      background: #d97706;
-    }
-
-    /* --- Buscador --- */
-    .buscador {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .buscador input[type="search"] {
-      flex: 1 1 220px;
-      min-width: 0;
-      background: #161a24;
-      border: 1px solid #283042;
-      color: #f4f6fb;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-    }
-    .buscador input[type="search"]:focus {
-      outline: none;
-      border-color: #e11d48;
-      box-shadow: 0 0 0 2px #e11d4840;
-    }
-    .contador-vistos {
-      font-size: 0.85rem;
-      color: #94a3b8;
       white-space: nowrap;
     }
-    .contador-vistos strong {
-      color: #22c55e;
-    }
-    .sin-resultados {
-      display: none;
-      text-align: center;
-      color: #94a3b8;
-      padding: 18px;
-      font-size: 0.9rem;
-    }
-
-    /* --- Bloques desplegables --- */
-    .bloque {
-      background: #161a24;
-      border: 1px solid #252b3b;
-      border-radius: 14px;
-      padding: 0;
-      margin-bottom: 18px;
-      overflow: hidden;
-    }
-    .bloque > summary {
+    .switch-field input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      border: 1px solid var(--line-strong);
+      position: relative;
       cursor: pointer;
-      padding: 14px 16px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex: none;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
     }
-    .bloque > summary::-webkit-details-marker { display: none; }
-    .bloque > summary::after {
-      content: "▾";
-      color: #94a3b8;
-      transition: transform 0.15s ease;
+    .switch-field input::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 0.16s var(--ease-out), background-color 0.16s ease;
     }
-    .bloque[open] > summary::after {
-      transform: rotate(180deg);
-    }
-    .bloque-cuerpo {
-      padding: 0 16px 16px;
-    }
-    .bloque-cuerpo p {
-      margin: 0 0 12px;
-      color: #cbd5e1;
-      line-height: 1.5;
-      font-size: 0.94rem;
-    }
-    .personajes {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 10px;
-    }
-    .personaje {
-      background: #10141d;
-      border: 1px solid #252b3b;
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .personaje .nombre {
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-    .personaje .rol {
-      font-size: 0.78rem;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
+    .switch-field input:checked { background: var(--crimson); border-color: var(--crimson); }
+    .switch-field input:checked::after { transform: translateX(16px); background: #fff; }
+    .switch-field input:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
-    /* --- Extras con pestañas --- */
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      background: #10141d;
-      color: #cbd5e1;
-      border: 1px solid #283042;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .tab-btn.activo {
-      background: #e11d48;
-      border-color: #fb7185;
-      color: #fff;
-    }
-    .panel-extra {
-      display: none;
-    }
-    .panel-extra.activo {
-      display: block;
-    }
-    .tarjetas {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 10px;
-    }
-    .tarjeta {
-      background: #10141d;
-      border: 1px solid #252b3b;
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .tarjeta .titulo {
-      font-weight: 700;
-      font-size: 0.92rem;
-      margin-bottom: 4px;
-    }
-    .tarjeta .desc {
-      font-size: 0.82rem;
-      color: #94a3b8;
-      line-height: 1.4;
-    }
-    .acciones-extra {
-      margin-top: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-    }
-    #btnUltimoCap {
-      background: #1d4ed8;
-      border-color: #60a5fa;
-    }
-    #btnUltimoCap:hover:not(:disabled) {
-      background: #2563eb;
-    }
-
-    /* --- Momentos del capítulo --- */
+    /* ---------- Momentos del capítulo ---------- */
     .momentos {
-      background: #10141d;
-      border: 1px solid #252b3b;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
     }
-    .momentos h3 {
-      margin: 0 0 8px;
-      font-size: 0.98rem;
+    .momentos .side-title {
+      margin: 0 0 10px;
+      font-family: "Manrope", system-ui, sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--ink);
+      text-wrap: pretty;
     }
     .momento {
       display: flex;
       gap: 10px;
       align-items: flex-start;
-      padding: 8px 0;
-      border-top: 1px solid #202636;
+      padding: 11px 0;
+      border-top: 1px solid var(--line);
     }
-    .momento:first-of-type {
-      border-top: none;
-    }
+    .momento:first-of-type { border-top: none; padding-top: 2px; }
     .momento .num {
-      flex-shrink: 0;
+      flex: none;
       width: 24px;
       height: 24px;
-      line-height: 24px;
-      text-align: center;
+      display: grid;
+      place-items: center;
       border-radius: 50%;
-      background: #e11d48;
-      color: #fff;
-      font-size: 0.78rem;
+      background: var(--crimson-soft);
+      border: 1px solid rgba(215, 35, 76, 0.45);
+      color: #ffc3cf;
+      font-size: 0.72rem;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
     .momento .txt {
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      line-height: 1.4;
+      color: var(--ink-2);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
-    .momento .txt strong {
-      color: #f4f6fb;
-    }
+    .momento .txt strong { color: var(--ink); font-weight: 700; }
 
-    /* --- Grilla de capítulos --- */
-    .caps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-      gap: 10px;
-    }
-    .cap-item {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-    .btn-cap {
-      width: 100%;
-      background: #161a24;
-      color: #f4f6fb;
-      border: 1px solid #283042;
-      border-radius: 10px;
-      padding: 12px 10px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      text-align: center;
-      cursor: pointer;
-    }
-    .btn-cap:hover {
-      background: #202636;
-      border-color: #3b4661;
-    }
-    .btn-cap.activo {
-      background: #e11d48;
-      border-color: #fb7185;
-      color: #fff;
-    }
-    .btn-cap.visto {
-      border-color: #22c55e66;
-    }
-    .cap-thumb {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      border-radius: 7px;
-      display: block;
-      margin-bottom: 7px;
-      background: #202636;
-    }
-    .btn-visto {
-      width: 100%;
-      background: #10141d;
-      color: #94a3b8;
-      border: 1px solid #283042;
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-visto:hover {
-      border-color: #3b4661;
-      color: #e2e8f0;
-    }
-    .btn-visto.activo {
-      background: #22c55e22;
-      border-color: #22c55e;
-      color: #4ade80;
-    }
-
-    /* --- Pie de página --- */
-    footer {
-      margin-top: 24px;
-      padding: 16px 4px 0;
-      border-top: 1px solid #252b3b;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: #94a3b8;
-    }
-    #btnTopo {
-      background: #22293a;
-      color: #fff;
-      border: 1px solid #333e57;
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    #btnTopo:hover {
-      background: #2e374d;
-    }
-
-    @media (max-width: 480px) {
-      .seccion-anime {
-        align-items: flex-start;
-      }
-      .portada-box {
-        width: 78px;
-      }
-      .titulo-anime h1 {
-        font-size: 1.05rem;
-      }
-      .barra-controles {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
-
-    /* --- Modo sala --- */
-    [hidden] { display: none !important; }
+    /* ---------- Salas ---------- */
     .sala-barra {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
       align-items: center;
       justify-content: space-between;
-      background: #141822;
-      border: 1px solid #252b3b;
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      font-size: 0.84rem;
+    }
+    .sala-barra-info {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      min-width: 0;
     }
     .sala-barra .codigo {
-      font-family: ui-monospace, monospace;
-      font-size: 1.02rem;
-      letter-spacing: 2px;
-      color: #a78bfa;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--gold);
     }
-    .sala-barra .personas { color: #94a3b8; }
+    .sala-cupo {
+      color: var(--ink-2);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .sala-barra .personas { color: var(--muted); font-size: 0.78rem; overflow-wrap: anywhere; }
+    .sala-barra-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .sala-chat {
-      background: #10141d;
-      border: 1px solid #252b3b;
-      border-radius: 12px;
-      margin-bottom: 18px;
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -473,157 +636,588 @@
     .sala-mensajes {
       max-height: 220px;
       overflow-y: auto;
-      padding: 10px 14px;
+      overscroll-behavior: contain;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      font-size: 0.86rem;
+      gap: 7px;
+      font-size: 0.84rem;
     }
-    .sala-mensajes .msg { line-height: 1.35; color: #cbd5e1; }
-    .sala-mensajes .msg b { color: #a78bfa; }
-    .sala-mensajes .msg.sistema { color: #64748b; font-style: italic; }
-    .sala-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #232938; }
+    .sala-mensajes .msg { line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; }
+    .sala-mensajes .msg b { color: var(--gold); }
+    .sala-mensajes .msg.sistema { color: var(--muted); font-style: italic; }
+    .sala-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
     .sala-form input {
       flex: 1;
-      background: #0c0e14;
-      color: #f4f6fb;
-      border: 1px solid #283042;
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.88rem;
+      min-width: 0;
+      min-height: 44px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      outline: none;
     }
+    .sala-form input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    /* ---------- Temporadas (rail de pósters) ---------- */
+    .season-rail {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .season-card {
+      position: relative;
+      display: block;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.26);
+      transition: transform 0.2s var(--ease-out), border-color 0.2s ease, box-shadow 0.2s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .season-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 460 / 655;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+    .season-card::after {
+      content: "";
+      position: absolute;
+      inset: 35% 0 0;
+      background: linear-gradient(180deg, transparent 0%, rgba(7, 6, 11, 0.9) 100%);
+      pointer-events: none;
+    }
+    .season-info {
+      position: absolute;
+      z-index: 1;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 12px;
+    }
+    .season-name { font-size: 0.9rem; font-weight: 700; line-height: 1.25; color: var(--ink); }
+    .season-meta { font-size: 0.75rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .season-card.activo { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(230, 194, 122, 0.35), 0 12px 32px rgba(0, 0, 0, 0.38); }
+
+    /* ---------- Catálogo de capítulos ---------- */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .filter-chip {
+      min-height: 40px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .filter-chip.activo { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+    .catalog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .buscador {
+      position: relative;
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+    .buscador .icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .buscador input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 16px 10px 42px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      color: var(--ink);
+      font-size: 1rem;
+      outline: none;
+    }
+    .buscador input::placeholder { color: var(--muted); opacity: 1; }
+    .buscador input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .progreso-vistos {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 0 1 auto;
+      min-width: 160px;
+    }
+    .contador-vistos {
+      color: var(--muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .contador-vistos strong { color: var(--ink); }
+    .progress-track {
+      flex: 1;
+      min-width: 72px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--gold);
+      transition: width 0.25s var(--ease-out);
+    }
+    .caps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .cap-item { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .btn-cap {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 0;
+      overflow: hidden;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.18s ease, transform 0.18s var(--ease-out), box-shadow 0.18s ease;
+    }
+    .cap-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-2);
+    }
+    .cap-info { display: flex; flex-direction: column; gap: 6px; padding: 11px 12px 12px; min-width: 0; }
+    .cap-badge {
+      align-self: flex-start;
+      color: var(--gold);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .cap-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      min-height: 2.7em;
+    }
+    .btn-cap.activo { border-color: var(--crimson); box-shadow: 0 0 0 2px rgba(215, 35, 76, 0.28); }
+    .btn-cap.visto { border-color: rgba(66, 214, 164, 0.4); }
+    .btn-visto {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 10px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+    .btn-visto .icon { width: 15px; height: 15px; opacity: 0.55; }
+    .btn-visto.activo {
+      background: var(--jade-soft);
+      border-color: rgba(66, 214, 164, 0.55);
+      color: #a9f2da;
+    }
+    .btn-visto.activo .icon { opacity: 1; }
+    .sin-resultados {
+      display: none;
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 16px;
+      font-size: 0.9rem;
+    }
+
+    /* ---------- Películas y manga ---------- */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .tarjeta {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .media-card {
+      appearance: none;
+      display: flex;
+      align-items: stretch;
+      gap: 14px;
+      width: 100%;
+      padding: 12px;
+      color: inherit;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s var(--ease-out);
+    }
+    .media-cover {
+      flex: 0 0 96px;
+      width: 96px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-2);
+      align-self: flex-start;
+    }
+    .media-cover img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+    }
+    .media-body { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 5px; }
+    .media-body .tag {
+      align-self: flex-start;
+      color: var(--gold);
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .media-body .titulo { font-size: 1rem; font-weight: 700; line-height: 1.3; color: var(--ink); text-wrap: pretty; }
+    .media-body .desc { color: var(--muted); font-size: 0.8125rem; line-height: 1.5; text-wrap: pretty; }
+    .ver {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      margin-top: auto;
+      padding: 6px 11px;
+      min-height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .tarjeta-pelicula.activo { border-color: var(--crimson); background: var(--surface-2); }
+    .cover-generic {
+      flex: 0 0 96px;
+      width: 96px;
+      aspect-ratio: 2 / 3;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: var(--crimson);
+      border: 1px solid rgba(246, 239, 230, 0.25);
+      color: #fff;
+      text-align: center;
+      padding: 8px;
+      align-self: flex-start;
+    }
+    .cover-generic strong {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      line-height: 1;
+    }
+    .cover-generic span { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.04em; }
+
+    /* ---------- Fanbook ---------- */
+    .fanbook-ficha {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 3vw, 28px);
+      padding: clamp(16px, 3vw, 24px);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+    }
+    .fanbook-portada {
+      width: clamp(110px, 20vw, 156px);
+      height: auto;
+      aspect-ratio: 400 / 566;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      display: block;
+      flex: none;
+    }
+    .fanbook-info { flex: 1 1 230px; min-width: 0; }
+    .fanbook-info h2 {
+      margin: 0 0 8px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+    .fanbook-info p {
+      margin: 0 0 16px;
+      max-width: 62ch;
+      color: var(--ink-2);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      text-wrap: pretty;
+    }
+
+    /* ---------- Sinopsis y personajes ---------- */
+    .synopsis {
+      max-width: 68ch;
+      margin: 0 0 22px;
+      color: var(--ink-2);
+      font-size: 1rem;
+      line-height: 1.65;
+      text-wrap: pretty;
+    }
+    .personajes {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .personaje {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .personaje img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      object-position: center 18%;
+      background: var(--surface-2);
+    }
+    .personaje .ficha { padding: 13px 14px 15px; }
+    .personaje .nombre { font-size: 0.95rem; font-weight: 700; line-height: 1.3; color: var(--ink); }
+    .personaje .rol {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+
+    /* ---------- Extras ---------- */
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+    .tab-btn {
+      min-height: 40px;
+      padding: 0 15px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .tab-btn.activo { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+    .panel-extra { display: none; }
+    .panel-extra.activo { display: block; }
+    .tarjetas {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .tarjeta .titulo { font-weight: 700; font-size: 0.9rem; line-height: 1.35; margin-bottom: 5px; }
+    .tarjeta .desc { font-size: 0.8125rem; color: var(--muted); line-height: 1.5; text-wrap: pretty; }
+    .acciones-extra {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    #ultimoCapInfo { color: var(--muted); font-size: 0.8125rem; line-height: 1.45; }
+
+    /* ---------- Pie ---------- */
+    .site-footer {
+      margin-top: clamp(40px, 6vw, 68px);
+      border-top: 1px solid var(--line);
+      padding-block: 22px calc(22px + env(safe-area-inset-bottom));
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+    .footer-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .footer-brand .brand-mark { width: 30px; height: 30px; font-size: 0.9rem; }
+    .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .footer-links a { color: var(--ink-2); text-decoration: none; font-weight: 600; }
+    .footer-links a:hover { color: var(--ink); }
+
+    /* ---------- Modal de sala ---------- */
     .sala-overlay {
       position: fixed;
       inset: 0;
-      background: #000a;
+      z-index: 60;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 18px;
-      z-index: 50;
+      background: rgba(5, 4, 9, 0.78);
+      overscroll-behavior: contain;
     }
     .sala-modal {
-      background: #161a24;
-      border: 1px solid #2c3446;
-      border-radius: 16px;
-      padding: 18px;
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
     }
-    .sala-modal h2 { margin: 0; font-size: 1.1rem; }
-    .sala-modal label { display: flex; flex-direction: column; gap: 5px; font-size: 0.82rem; color: #94a3b8; }
+    .sala-modal h2 {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: 1.8rem;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+    .sala-modal p.sala-ayuda { margin: -6px 0 0; color: var(--muted); font-size: 0.8125rem; line-height: 1.5; }
+    .sala-modal label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
     .sala-modal input, .sala-modal select {
-      background: #0c0e14;
-      color: #f4f6fb;
-      border: 1px solid #283042;
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.9rem;
-    }
-    .sala-fila { display: flex; gap: 8px; align-items: flex-end; }
-    .sala-fila > label { flex: 1; }
-    .sala-fila > .btn-accion { flex: 0 0 auto; }
-    .sala-error { color: #f87171; font-size: 0.82rem; margin: 0; min-height: 1em; }
-
-    /* --- Películas live action --- */
-    .tarjeta-pelicula {
-      appearance: none;
-      text-align: left;
-      color: inherit;
-      font: inherit;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .tarjeta-pelicula:hover,
-    .tarjeta-pelicula.activo {
-      border-color: #e11d48;
-      background: #1b2130;
-    }
-    .tarjeta-pelicula .ver {
-      margin-top: 6px;
-      align-self: flex-start;
-      background: #e11d48;
-      border: 1px solid #fb7185;
-      border-radius: 7px;
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 9px;
-    }
-    .tarjeta-pelicula.activo .ver {
-      background: #be123c;
-    }
-
-    /* --- Fanbook --- */
-    .fanbook-ficha {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: flex-start;
-    }
-    .fanbook-portada {
-      width: 132px;
-      max-width: 40vw;
-      height: auto;
+      min-height: 44px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
       border-radius: 10px;
-      border: 1px solid #2c3446;
-      background: #0c0e14;
-      display: block;
+      padding: 9px 12px;
+      font-size: 0.9375rem;
+      outline: none;
     }
-    .fanbook-info {
-      flex: 1 1 230px;
-      min-width: 0;
-    }
-    .fanbook-info p {
-      margin: 0 0 12px;
-    }
+    .sala-modal input:focus-visible, .sala-modal select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    .sala-fila { display: flex; gap: 10px; align-items: flex-end; }
+    .sala-fila > label { flex: 1; min-width: 0; }
+    .sala-fila > .btn { flex: none; }
+    .sala-error { color: #ffb3c1; font-size: 0.8125rem; margin: 0; min-height: 1em; overflow-wrap: anywhere; }
+    .sala-cerrar-fila { display: flex; justify-content: flex-end; }
+
+    /* ---------- Visor de fanbook ---------- */
     .fanbook-overlay {
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: #05070b;
+      background: #050408;
       display: flex;
       flex-direction: column;
     }
     .fanbook-barra {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
-      background: #141822;
-      border-bottom: 1px solid #252b3b;
-    }
-    .fanbook-titulo {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .fanbook-titulo strong {
-      font-size: 0.95rem;
-      line-height: 1.25;
-    }
-    .fanbook-botones {
-      display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
     }
+    .fanbook-titulo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .fanbook-titulo strong { font-size: 0.9rem; line-height: 1.3; }
+    .fanbook-titulo .sub-info { color: var(--muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+    .fanbook-botones { display: flex; flex-wrap: wrap; gap: 8px; }
     .fanbook-vista {
       flex: 1;
       overflow: auto;
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 14px;
+      padding: 16px;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
     }
     .fanbook-vista img {
       display: block;
@@ -632,317 +1226,696 @@
       height: auto;
       border-radius: 6px;
       background: #fff;
-      box-shadow: 0 8px 30px #0008;
-    }
-    @media (max-width: 480px) {
-      .fanbook-barra {
-        padding: 8px 10px;
-      }
-      .fanbook-botones .btn-accion {
-        padding: 6px 9px;
-        font-size: 0.78rem;
-      }
-      .fanbook-vista {
-        padding: 8px;
-      }
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
     }
 
-    /* --- PWA Love is War --- */
-    body { padding-top: env(safe-area-inset-top); }
+    /* ---------- Carga y avisos ---------- */
     .boot-overlay {
-      position: fixed; inset: 0; z-index: 9999;
-      background: radial-gradient(circle at 50% 30%, #2a1630 0%, #0c0e14 62%);
-      display: flex; align-items: center; justify-content: center; padding: 24px;
-      transition: opacity .25s ease;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(215, 35, 76, 0.24) 0%, rgba(10, 9, 16, 0) 54%),
+        var(--bg);
     }
-    .boot-overlay[hidden] { display: none; }
     .boot-card {
-      width: min(360px, 100%); text-align: center; background: rgba(22,26,36,.9);
-      border: 1px solid #2c3348; border-radius: 20px; padding: 28px 22px;
-      box-shadow: 0 24px 60px rgba(0,0,0,.45);
+      width: min(360px, 100%);
+      text-align: center;
+      padding: 30px 24px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      box-shadow: var(--shadow-1);
     }
-    .boot-logo, .pwa-logo {
-      display: grid; place-items: center; font-weight: 800; color: #fff;
-      background: linear-gradient(135deg, #e85c8c, #7c4dff);
-      box-shadow: 0 6px 18px rgba(232,92,140,.35);
+    .boot-mark {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--crimson);
+      color: #fff;
+      border: 1px solid var(--gold);
+      box-shadow: inset 0 0 0 3px rgba(10, 9, 16, 0.35);
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.85rem;
+      line-height: 1;
     }
-    .boot-logo { width: 64px; height: 64px; border-radius: 18px; font-size: 1.4rem; margin: 0 auto 14px; }
-    .boot-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
-    .boot-text { color: #93a0b8; font-size: .88rem; line-height: 1.45; margin-bottom: 16px; }
-    .pwa-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      flex-wrap: wrap; margin-bottom: 12px;
+    .boot-title {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.7rem;
+      line-height: 1.1;
+      margin-bottom: 8px;
     }
-    .pwa-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .pwa-logo { width: 40px; height: 40px; border-radius: 12px; font-size: .95rem; flex-shrink: 0; }
-    .pwa-title { font-weight: 800; font-size: 1.02rem; line-height: 1.15; }
-    .pwa-title span { color: #e85c8c; }
-    .pwa-sub { color: #7f8ba3; font-size: .74rem; }
-    .pwa-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pwa-actions .btn-accion { text-decoration: none; display: inline-flex; align-items: center; }
-    .pwa-status {
-      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-      background: #121621; border: 1px solid #222a3c; border-radius: 12px;
-      padding: 10px 12px; margin-bottom: 14px; font-size: .82rem; color: #aab4c8;
+    .boot-text { color: var(--muted); font-size: 0.875rem; line-height: 1.5; margin-bottom: 18px; text-wrap: pretty; }
+    .boot-loader {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+      margin-bottom: 18px;
     }
-    .pwa-chip {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
-      border-radius: 999px; font-weight: 700; font-size: .76rem;
-      background: #2a3144; color: #dbe3f5;
+    .boot-loader span {
+      display: block;
+      width: 38%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--gold);
+      animation: bootSlide 1.4s ease-in-out infinite;
     }
-    .pwa-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #f5b942; }
-    .pwa-chip.verde { background: #123326; color: #7ff0b5; }
-    .pwa-chip.verde::before { background: #37e08d; box-shadow: 0 0 8px #37e08d; }
-    .pwa-chip.rojo { background: #3a1b24; color: #ffb5c5; }
-    .pwa-chip.rojo::before { background: #ff5c7a; }
-    .pwa-server { color: #8e9bb5; font-size: .76rem; overflow-wrap: anywhere; flex: 1; min-width: 140px; }
-    .pwa-profile { display: flex; align-items: center; gap: 6px; font-size: .76rem; color: #9aa7bf; }
-    .pwa-profile input {
-      width: 112px; background: #0f131c; border: 1px solid #2a3246; border-radius: 8px;
-      color: #f4f6fb; padding: 5px 8px; font-size: .78rem; outline: none;
+    @keyframes bootSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(280%); }
     }
-    .pwa-profile input:focus { border-color: #e85c8c; }
     .pwa-toast {
-      position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-      z-index: 9998; background: #1d2334; border: 1px solid #e85c8c; color: #fff;
-      border-radius: 12px; padding: 10px 14px; font-size: .86rem; max-width: min(420px, 92vw);
-      box-shadow: 0 12px 34px rgba(0,0,0,.5); animation: pwaToast .25s ease;
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 9998;
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-left: 3px solid var(--gold);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      max-width: min(440px, 92vw);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      animation: pwaToast 0.24s var(--ease-out);
     }
-    @keyframes pwaToast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
-    .tarjeta-lector .ver { background: #7c4dff; }
-    @media (max-width: 560px) {
+    @keyframes pwaToast {
+      from { opacity: 0; transform: translate(-50%, 8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* ---------- Navegación inferior móvil ---------- */
+    .mobile-nav { display: none; }
+
+    /* ---------- Hover (solo puntero fino) ---------- */
+    @media (hover: hover) and (pointer: fine) {
+      .btn-primary:hover:not(:disabled) { background: var(--crimson-hover); border-color: var(--crimson-hover); }
+      .btn-soft:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-strong); }
+      .btn-ghost:hover:not(:disabled) { border-color: var(--gold); color: var(--ink); }
+      .btn-outline:hover:not(:disabled) { background: rgba(10, 9, 16, 0.8); border-color: var(--ink); }
+      .btn-danger-ghost:hover:not(:disabled) { background: rgba(255, 107, 129, 0.12); border-color: var(--danger); color: #fff; }
+      .site-nav a:hover { color: var(--ink); background: var(--surface-2); }
+      .season-card:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42); }
+      .filter-chip:hover:not(.activo) { border-color: var(--gold); color: var(--ink); }
+      .btn-cap:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34); }
+      .btn-visto:hover { border-color: var(--jade); color: var(--ink); }
+      .media-card:hover { border-color: var(--line-strong); background: var(--surface-2); transform: translateY(-2px); }
+      .media-card:hover .ver, .tarjeta-pelicula.activo .ver { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+      .tab-btn:hover:not(.activo) { color: var(--ink); background: var(--surface-2); }
+      .footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 960px) {
+      .site-nav { display: none; }
+      .watch-grid { grid-template-columns: minmax(0, 1fr); }
+      .personajes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .mobile-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        background: rgba(13, 11, 19, 0.97);
+        border-top: 1px solid var(--line);
+      }
+      .mobile-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 48px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.6875rem;
+        font-weight: 700;
+        border-radius: 12px;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .mobile-nav a .icon { width: 20px; height: 20px; }
+      .mobile-nav a:active { color: var(--ink); background: var(--surface-2); }
+      body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+      .pwa-toast { bottom: calc(80px + env(safe-area-inset-bottom)); }
+      .media-grid { grid-template-columns: minmax(0, 1fr); }
+      .season-rail {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+      }
+      .season-card { flex: 0 0 clamp(148px, 40vw, 190px); scroll-snap-align: start; }
+      .hero { min-height: 430px; }
+      .hero-inner { grid-template-columns: minmax(0, 1fr); padding: clamp(20px, 5vw, 34px); }
+      .hero-poster { display: none; }
+      .hero-art::after {
+        background:
+          linear-gradient(180deg, rgba(10, 9, 16, 0.22) 0%, rgba(10, 9, 16, 0.58) 42%, rgba(10, 9, 16, 0.96) 100%);
+      }
+      .hero-art img { object-position: 52% 32%; }
+      .hero h1 { font-size: clamp(3rem, 14vw, 4.6rem); }
+      .hero-lead { font-size: 0.95rem; }
+    }
+    @media (max-width: 640px) {
+      .header-inner { gap: 10px; }
+      .brand-mark { width: 38px; height: 38px; font-size: 1.15rem; }
+      .brand-name { font-size: 1.28rem; }
+      .brand-sub { display: none; }
       .pwa-profile { width: 100%; }
-      .pwa-profile input { flex: 1; width: auto; }
+      .pwa-profile input { flex: 1; width: auto; min-height: 44px; font-size: 1rem; }
+      .caps-grid { grid-template-columns: repeat(auto-fill, minmax(154px, 1fr)); gap: 10px; }
+      .cap-info { padding: 9px 10px 10px; }
+      .cap-title { font-size: 0.8125rem; }
+      .btn-visto { min-height: 44px; }
+      .personajes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .personaje .ficha { padding: 11px 12px 13px; }
+      .personaje .nombre { font-size: 0.875rem; }
+      .personaje .rol { font-size: 0.78rem; }
+      .barra-controles { align-items: stretch; }
+      .now-info { flex-basis: 100%; }
+      .acciones-cap { width: 100%; }
+      .acciones-cap .btn { flex: 1 1 auto; }
+      .switch-field { flex: 1 1 100%; justify-content: flex-start; min-height: 44px; }
+      .hero-cta .btn { flex: 1 1 100%; }
+      .fanbook-ficha { align-items: flex-start; }
+      .fanbook-portada { width: 112px; }
+      .sala-form input { font-size: 1rem; }
+      .sala-modal input, .sala-modal select { font-size: 1rem; }
+      .tabs { width: 100%; }
+      .tab-btn { flex: 1; padding: 0 10px; }
+      .sala-fila { flex-wrap: wrap; }
+      .sala-fila > label { flex: 1 1 100%; }
+      .sala-fila > .btn { flex: 1 1 100%; }
+    }
+    @media (max-width: 400px) {
+      .caps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .btn { padding: 0 12px; }
+      .btn-lg { padding: 0 16px; }
+      .sala-fila { flex-direction: column; align-items: stretch; }
+      .media-cover, .cover-generic { flex-basis: 78px; width: 78px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .season-card:hover, .btn-cap:hover, .media-card:hover { transform: none; }
     }
   </style>
 </head>
 <body>
 
-  <div id="bootOverlay" class="boot-overlay">
+  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l10 7-10 7z" fill="currentColor"/><rect x="17" y="5" width="2.4" height="14" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="7" y1="3" x2="7" y2="21"/><line x1="17" y1="3" x2="17" y2="21"/><line x1="2" y1="9" x2="7" y2="9"/><line x1="2" y1="15" x2="7" y2="15"/><line x1="17" y1="9" x2="22" y2="9"/><line x1="17" y1="15" x2="22" y2="15"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <div id="bootOverlay" class="boot-overlay" role="status" aria-live="polite">
     <div class="boot-card">
-      <div class="boot-logo">LW</div>
-      <div class="boot-title">Love is War · Web</div>
+      <div class="boot-mark" aria-hidden="true">LW</div>
+      <div class="boot-title">Love is War</div>
       <div id="bootText" class="boot-text">Buscando el servidor actual en Config.json…</div>
-      <button id="bootRetry" class="btn-accion btn-op" type="button" hidden>Reintentar</button>
+      <div class="boot-loader" aria-hidden="true"><span></span></div>
+      <button id="bootRetry" class="btn btn-primary" type="button" hidden>Reintentar</button>
     </div>
   </div>
-  <div class="contenedor">
-    <header class="pwa-top">
-      <div class="pwa-brand">
-        <div class="pwa-logo">LW</div>
-        <div>
-          <div class="pwa-title">Love is War <span>Web</span></div>
-          <div class="pwa-sub">PWA estable · túnel dinámico</div>
-        </div>
+
+  <header id="top" class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Love is War, ir al inicio">
+        <span class="brand-mark" aria-hidden="true">LW</span>
+        <span class="brand-copy">
+          <span class="brand-name">Love is War</span>
+          <span class="brand-sub">Kaguya-sama</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Secciones">
+        <a href="#reproductor">Reproductor</a>
+        <a href="#temporadas">Temporadas</a>
+        <a href="#capitulos">Capítulos</a>
+        <a href="#cine">Películas</a>
+        <a href="#manga">Manga</a>
+        <a href="#personajes">Personajes</a>
+      </nav>
+      <div class="header-actions">
+        <button id="btnInstalar" class="btn btn-primary btn-sm" type="button" hidden>Instalar app</button>
       </div>
-      <div class="pwa-actions">
-        <button id="btnInstalar" class="btn-accion btn-op" type="button" hidden>Instalar app</button>
-        <a id="linkManga" class="btn-accion" href="#" target="_blank" rel="noopener">Manga</a>
-        <a class="btn-accion" href="admin.html">Admin</a>
-      </div>
-    </header>
-    <div class="pwa-status">
-      <span id="estadoChip" class="pwa-chip">Conectando…</span>
+    </div>
+  </header>
+
+  <div class="status-strip">
+    <div class="wrap status-inner">
+      <span id="estadoChip" class="pwa-chip" role="status" aria-live="polite">Conectando…</span>
       <span id="estadoServidor" class="pwa-server">Leyendo Config.json…</span>
       <label class="pwa-profile">Tu nombre
-        <input id="perfilNombre" maxlength="20" placeholder="Opcional" autocomplete="off" />
+        <input id="perfilNombre" name="perfil" maxlength="20" placeholder="Opcional…" autocomplete="off" spellcheck="false" />
       </label>
     </div>
-    <section class="seccion-anime">
-      <div class="portada-box">
-        <img id="portada" alt="Kaguya-sama" />
-      </div>
-      <div class="titulo-anime">
-        <h1>catálogo love is war</h1>
-        <div id="contadorCaps" class="sub-info">12 capítulos</div>
-      </div>
-    </section>
-
-    <div class="buscador">
-      <input id="buscador" type="search" placeholder="Buscar por número o texto (ej: 7, Kaguya, final)…" aria-label="Buscar capítulo" />
-      <span id="contadorVistos" class="contador-vistos">0/12 vistos</span>
-    </div>
-
-    <section class="reproductor-box">
-      <video id="videoPlayer" controls playsinline preload="metadata"></video>
-      <div class="barra-controles">
-        <div id="estadoCap" class="estado-cap">Listo</div>
-        <div class="acciones-cap">
-          <button id="btnOp" class="btn-accion btn-op" type="button">▶ Saltar OP</button>
-          <button id="btnEd" class="btn-accion btn-ed" type="button">⏭ Saltar ED</button>
-          <label style="font-size:0.84rem;color:#cbd5e1;display:flex;align-items:center;gap:5px;cursor:pointer;">
-            <input type="checkbox" id="autoNext" checked /> Auto-siguiente
-          </label>
-          <button id="btnSiguiente" class="btn-accion" type="button">Siguiente cap</button>
-          <button id="btnSala" class="btn-accion btn-op" type="button" hidden>👥 Sala</button>
-        </div>
-      </div>
-    </section>
-
-    <div id="salaBarra" class="sala-barra" hidden>
-      <span>Sala <span class="codigo" id="salaCodigoTxt"></span> · <span id="salaCupoTxt">0/0</span></span>
-      <span id="salaParticipantes" class="personas"></span>
-      <span id="salaControl" class="personas"></span>
-      <span style="display:flex;gap:8px;">
-        <button id="salaCopiar" class="btn-accion" type="button">Copiar código</button>
-        <button id="salaSalir" class="btn-accion btn-ed" type="button">Salir</button>
-      </span>
-    </div>
-
-    <div id="salaChat" class="sala-chat" hidden>
-      <div id="salaMensajes" class="sala-mensajes"></div>
-      <form id="salaForm" class="sala-form">
-        <input id="salaTexto" maxlength="500" placeholder="Escribe un mensaje…" autocomplete="off" />
-        <button class="btn-accion btn-op" type="submit">Enviar</button>
-      </form>
-    </div>
-
-    <section id="momentosCap" class="momentos" hidden>
-      <h3 id="momentosTitulo">3 momentos destacados</h3>
-      <div id="momentosLista"></div>
-    </section>
-
-    <details id="peliculas" class="bloque" open>
-      <summary>Películas live action</summary>
-      <div class="bloque-cuerpo">
-        <p>Selecciona una película para verla en el reproductor de arriba.</p>
-        <div class="tarjetas">
-          <button class="tarjeta tarjeta-pelicula" type="button" data-pelicula="0">
-            <div class="titulo">Película live action 1</div>
-            <div class="desc">Live action · 1 h 52 min · 1280×696</div>
-            <span class="ver">Reproducir</span>
-          </button>
-          <button class="tarjeta tarjeta-pelicula" type="button" data-pelicula="1">
-            <div class="titulo">Película live action 2</div>
-            <div class="desc">Live action · 1 h 56 min · 888×480</div>
-            <span class="ver">Reproducir</span>
-          </button>
-        </div>
-      </div>
-    </details>
-
-    <details id="fanbook" class="bloque" open>
-      <summary>Fanbook de Miko e Ishigami oficial</summary>
-      <div class="bloque-cuerpo">
-        <div class="fanbook-ficha">
-          <img class="fanbook-portada" data-src="fanbook-01-portada.jpg" alt="Portada del Fanbook de Miko e Ishigami oficial" loading="lazy" />
-          <div class="fanbook-info">
-            <p>Novela oficial del último fanbook de Kaguya-sama: Ishigami Yuu quiere regalar. Incluye portada, páginas de la historia e ilustración extra.</p>
-            <button id="btnLeerFanbook" class="btn-accion btn-op" type="button">Leer fanbook</button>
-          </div>
-        </div>
-      </div>
-    </details>
-
-
-    <details id="lectores" class="bloque" open>
-      <summary>Lectores de manga</summary>
-      <div class="bloque-cuerpo">
-        <p>Se abren en una pestaña nueva usando la URL actual del túnel.</p>
-        <div class="tarjetas">
-          <button class="tarjeta tarjeta-lector lector-btn" type="button" data-manga="kaguya" data-detalle="Kaguya-sama: Love is War · capítulo 207">
-            <div class="titulo">Kaguya-sama</div>
-            <div class="desc">Spin-off · capítulo 207 incluido</div>
-            <span class="ver">Leer</span>
-          </button>
-          <button class="tarjeta tarjeta-lector lector-btn" type="button" data-manga="doujin" data-detalle="Doujin-ban · capítulo 35">
-            <div class="titulo">Doujin-ban</div>
-            <div class="desc">Capítulo 35 incluido</div>
-            <span class="ver">Leer</span>
-          </button>
-          <button class="tarjeta tarjeta-lector lector-btn" type="button" data-manga="fanbook" data-detalle="Fanbook de Miko e Ishigami">
-            <div class="titulo">Fanbook</div>
-            <div class="desc">Fanbook oficial de Miko e Ishigami</div>
-            <span class="ver">Leer</span>
-          </button>
-          <button class="tarjeta tarjeta-lector lector-btn" type="button" data-manga="manga" data-detalle="Manga principal · tomos 16 a 28">
-            <div class="titulo">Manga principal</div>
-            <div class="desc">Tomos 16 a 28</div>
-            <span class="ver">Leer</span>
-          </button>
-        </div>
-      </div>
-    </details>
-    <details id="sinopsis" class="bloque" open>
-      <summary>Sinopsis y personajes (Temporada 1)</summary>
-      <div class="bloque-cuerpo">
-        <p>
-          Kaguya Shinomiya, heredera de una familia rica y proud, y Miyuki Shirogane,
-          honorario presidente del consejo estudiantil, compiten para ser los primeros en
-          confesar sus sentimientos. Cada uno intenta conquistar al otro mediante
-          estrategias y juegos mentales, mientras ambos se esconden tras su orgullo.
-        </p>
-        <div class="personajes">
-          <div class="personaje">
-            <div class="nombre">Kaguya Shinomiya</div>
-            <div class="rol">Heredera de la familia Shinomiya. Orgullosa y brillante; quiere confesar primero pero lo esconde bajo estrategia.</div>
-          </div>
-          <div class="personaje">
-            <div class="nombre">Miyuki Shirogane</div>
-            <div class="rol">Honorario presidente del consejo estudiantil. Estricto y responsable; también quiere ser el primero en confesar.</div>
-          </div>
-          <div class="personaje">
-            <div class="nombre">Chika Fujiwara</div>
-            <div class="rol">La "muda": alegre, impulsiva y caótica. Mejor amiga de Kaguya y gran motriz de las bromas.</div>
-          </div>
-          <div class="personaje">
-            <div class="nombre">Yu Ishigami</div>
-            <div class="rol">El "secuestrado": estudianti con mala fama y dificilísimo de quedar bien; cómplice y fuente de humor del grupo.</div>
-          </div>
-        </div>
-      </div>
-    </details>
-
-    <details id="extras" class="bloque">
-      <summary>Extras</summary>
-      <div class="bloque-cuerpo">
-        <div class="tabs" role="tablist">
-          <button class="tab-btn activo" type="button" data-tab="momentos" role="tab">Momentos clave</button>
-          <button class="tab-btn" type="button" data-tab="musica" role="tab">Música (OP/ED)</button>
-        </div>
-        <div id="panel-momentos" class="panel-extra activo">
-          <div class="tarjetas">
-            <div class="tarjeta">
-              <div class="titulo">El dilema de Kaguya</div>
-              <div class="desc">El clásico juego de estrategia para que los dos se den el brazo a torcer.</div>
-            </div>
-            <div class="tarjeta">
-              <div class="titulo">El Día de San Valentín</div>
-              <div class="desc">Chika y el entorno alimentan la rivalidad con varias sorpresas.</div>
-            </div>
-            <div class="tarjeta">
-              <div class="titulo">El consejo estudiantil</div>
-              <div class="desc">Escenas de cotidiano y comedia con el grupo del colegio.</div>
-            </div>
-          </div>
-        </div>
-        <div id="panel-musica" class="panel-extra">
-          <div class="tarjetas">
-            <div class="tarjeta">
-              <div class="titulo">Apertura (OP) — Temporada 1</div>
-              <div class="desc">Tema de apertura de la temporada.</div>
-            </div>
-            <div class="tarjeta">
-              <div class="titulo">Final (ED) — Temporada 1</div>
-              <div class="desc">Tema de cierre de la temporada.</div>
-            </div>
-          </div>
-        </div>
-        <div class="acciones-extra">
-          <button id="btnUltimoCap" class="btn-accion" type="button">Ir al último capítulo abierto</button>
-          <span id="ultimoCapInfo" class="sub-info"></span>
-        </div>
-      </div>
-    </details>
-
-    <section id="capsGrid" class="caps-grid"></section>
-    <div id="sinResultados" class="sin-resultados">No hay capítulos que coincidan con tu búsqueda.</div>
-
-    <footer>
-      <span>catálogo love is war</span>
-      <button id="btnTopo" type="button">Volver arriba</button>
-    </footer>
   </div>
+
+  <main id="contenido" class="wrap">
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-art" aria-hidden="true">
+        <img src="img/hero.webp" width="1800" height="380" alt="" fetchpriority="high" decoding="async" />
+      </div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 id="hero-title"><span>Kaguya-sama</span>Love is War</h1>
+          <p class="hero-lead">Kaguya y Shirogane se desafían cada día para no ser los primeros en confesarse. Mira la serie completa, las películas live action y lee el manga desde la misma app.</p>
+          <div class="hero-meta" aria-label="Contenido disponible">
+            <span class="pill">3 temporadas</span>
+            <span class="pill">41 capítulos</span>
+            <span class="pill">2 películas live action</span>
+            <span class="pill">Manga y fanbook</span>
+          </div>
+          <div class="hero-cta">
+            <button id="btnContinuar" class="btn btn-primary btn-lg" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+              <span>Continuar viendo</span>
+              <span id="heroEpisodio" class="btn-episodio">T1 · E1</span>
+            </button>
+            <a class="btn btn-outline btn-lg" href="#capitulos">Ver capítulos</a>
+          </div>
+        </div>
+        <div class="hero-poster" aria-hidden="true">
+          <img src="img/poster-t1.webp" width="460" height="656" alt="" decoding="async" />
+        </div>
+      </div>
+    </section>
+
+    <section id="reproductor" class="watch-section" aria-label="Reproductor y momentos del capítulo">
+      <div class="watch-grid">
+        <div class="watch-main">
+          <section class="reproductor-box" aria-label="Video">
+            <video id="videoPlayer" controls playsinline preload="metadata" aria-label="Reproductor de video"></video>
+            <div class="barra-controles">
+              <div class="now-info">
+                <span class="now-label">Ahora</span>
+                <div id="estadoCap" class="estado-cap" aria-live="polite">Listo</div>
+              </div>
+              <div class="acciones-cap">
+                <button id="btnOp" class="btn btn-soft btn-sm" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+                  <span>Saltar OP</span>
+                </button>
+                <button id="btnEd" class="btn btn-soft btn-sm" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-skip"></use></svg>
+                  <span>Saltar ED</span>
+                </button>
+                <label class="switch-field">
+                  <input type="checkbox" id="autoNext" checked />
+                  <span>Auto-siguiente</span>
+                </label>
+                <button id="btnSiguiente" class="btn btn-soft btn-sm" type="button">
+                  <span>Siguiente capítulo</span>
+                  <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                </button>
+                <button id="btnSala" class="btn btn-primary btn-sm" type="button" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg>
+                  <span id="btnSalaLabel">Sala</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <div id="salaBarra" class="sala-barra" hidden>
+            <div class="sala-barra-info">
+              <span>Sala <strong class="codigo" id="salaCodigoTxt"></strong></span>
+              <span id="salaCupoTxt" class="sala-cupo">0/0</span>
+              <span id="salaParticipantes" class="personas"></span>
+              <span id="salaControl" class="personas" aria-live="polite"></span>
+            </div>
+            <div class="sala-barra-actions">
+              <button id="salaCopiar" class="btn btn-soft btn-sm" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+                <span id="salaCopiarLabel">Copiar código</span>
+              </button>
+              <button id="salaSalir" class="btn btn-danger-ghost btn-sm" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-exit"></use></svg>
+                <span>Salir</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="salaChat" class="sala-chat" hidden>
+            <div id="salaMensajes" class="sala-mensajes" role="log" aria-live="polite" aria-label="Mensajes de la sala"></div>
+            <form id="salaForm" class="sala-form">
+              <label class="sr-only" for="salaTexto">Mensaje para la sala</label>
+              <input id="salaTexto" name="mensaje" maxlength="500" placeholder="Escribe un mensaje…" autocomplete="off" />
+              <button class="btn btn-primary btn-sm" type="submit">Enviar</button>
+            </form>
+          </div>
+        </div>
+
+        <aside class="watch-side">
+          <section id="momentosCap" class="momentos" hidden aria-labelledby="momentosTitulo">
+            <h2 id="momentosTitulo" class="side-title">3 momentos destacados</h2>
+            <div id="momentosLista"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="temporadas" class="section" aria-labelledby="temporadas-title">
+      <div class="section-head">
+        <div>
+          <h2 id="temporadas-title">Temporadas y especiales</h2>
+          <p class="section-sub">Elige una temporada para filtrar los capítulos.</p>
+        </div>
+      </div>
+      <div class="season-rail" role="group" aria-label="Temporadas">
+        <button class="season-card" type="button" data-temporada="1" aria-pressed="false">
+          <img src="img/poster-t1.webp" width="460" height="656" loading="lazy" decoding="async" alt="Póster de la temporada 1" />
+          <span class="season-info">
+            <span class="season-name">Temporada 1</span>
+            <span class="season-meta">12 episodios</span>
+          </span>
+        </button>
+        <button class="season-card" type="button" data-temporada="2" aria-pressed="false">
+          <img src="img/poster-t2.webp" width="460" height="656" loading="lazy" decoding="async" alt="Póster de la temporada 2" />
+          <span class="season-info">
+            <span class="season-name">Temporada 2</span>
+            <span class="season-meta">12 episodios</span>
+          </span>
+        </button>
+        <button class="season-card" type="button" data-temporada="3" aria-pressed="false">
+          <img src="img/poster-t3.webp" width="460" height="650" loading="lazy" decoding="async" alt="Póster de la temporada 3" />
+          <span class="season-info">
+            <span class="season-name">Temporada 3</span>
+            <span class="season-meta">13 episodios</span>
+          </span>
+        </button>
+        <button class="season-card" type="button" data-temporada="4" aria-pressed="false">
+          <img src="img/poster-esp.webp" width="460" height="662" loading="lazy" decoding="async" alt="Póster de los episodios especiales" />
+          <span class="season-info">
+            <span class="season-name">Especiales</span>
+            <span class="season-meta">4 episodios</span>
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <section id="capitulos" class="section" aria-labelledby="caps-title">
+      <div class="section-head">
+        <div>
+          <h2 id="caps-title">Capítulos</h2>
+          <p id="contadorCaps" class="section-sub">41 capítulos</p>
+        </div>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filtrar capítulos por temporada">
+        <button class="filter-chip activo" type="button" data-temporada="all" aria-pressed="true">Todos</button>
+        <button class="filter-chip" type="button" data-temporada="1" aria-pressed="false">Temporada 1</button>
+        <button class="filter-chip" type="button" data-temporada="2" aria-pressed="false">Temporada 2</button>
+        <button class="filter-chip" type="button" data-temporada="3" aria-pressed="false">Temporada 3</button>
+        <button class="filter-chip" type="button" data-temporada="4" aria-pressed="false">Especiales</button>
+      </div>
+
+      <div class="catalog-toolbar">
+        <div class="buscador">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <label class="sr-only" for="buscador">Buscar capítulo</label>
+          <input id="buscador" name="buscar" type="search" placeholder="Buscar por número o título…" aria-label="Buscar capítulo" autocomplete="off" spellcheck="false" />
+        </div>
+        <div class="progreso-vistos">
+          <span id="contadorVistos" class="contador-vistos">0/41 vistos</span>
+          <div class="progress-track" role="progressbar" aria-label="Capítulos vistos" aria-valuemin="0" aria-valuemax="41" aria-valuenow="0"><div id="barraProgreso" class="progress-fill"></div></div>
+        </div>
+      </div>
+
+      <div id="capsGrid" class="caps-grid"></div>
+      <div id="sinResultados" class="sin-resultados">No hay capítulos que coincidan con tu búsqueda.</div>
+    </section>
+
+    <section id="cine" class="section" aria-labelledby="cine-title">
+      <span id="peliculas" hidden></span>
+      <div class="section-head">
+        <div>
+          <h2 id="cine-title">Películas live action</h2>
+          <p class="section-sub">Selecciona una película para verla en el reproductor.</p>
+        </div>
+      </div>
+      <div class="media-grid">
+        <button class="tarjeta tarjeta-pelicula media-card" type="button" data-pelicula="0">
+          <div class="media-cover">
+            <img src="img/peli1.webp" width="320" height="452" loading="lazy" decoding="async" alt="Póster de la película live action 1" />
+          </div>
+          <div class="media-body">
+            <span class="tag">Live action</span>
+            <div class="titulo">Película live action 1</div>
+            <div class="desc">1 h 52 min · 1280×696</div>
+            <span class="ver">Reproducir</span>
+          </div>
+        </button>
+        <button class="tarjeta tarjeta-pelicula media-card" type="button" data-pelicula="1">
+          <div class="media-cover">
+            <img src="img/peli2.webp" width="320" height="454" loading="lazy" decoding="async" alt="Póster de la película live action 2" />
+          </div>
+          <div class="media-body">
+            <span class="tag">Live action</span>
+            <div class="titulo">Película live action 2</div>
+            <div class="desc">1 h 56 min · 888×480</div>
+            <span class="ver">Reproducir</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section id="manga" class="section" aria-labelledby="manga-title">
+      <div class="section-head">
+        <div>
+          <h2 id="manga-title">Lectores de manga</h2>
+          <p class="section-sub">Se abren en una pestaña nueva con la URL actual del túnel.</p>
+        </div>
+        <a id="linkManga" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener">Abrir catálogo de manga</a>
+      </div>
+      <div id="lectores" class="media-grid">
+        <button class="tarjeta tarjeta-lector media-card lector-btn" type="button" data-manga="kaguya" data-detalle="Kaguya-sama: Love is War · capítulo 207">
+          <div class="media-cover">
+            <img src="img/kaguya-cover.webp" width="360" height="514" loading="lazy" decoding="async" alt="Portada del manga Kaguya-sama" />
+          </div>
+          <div class="media-body">
+            <span class="tag">Capítulo 207</span>
+            <div class="titulo">Kaguya-sama</div>
+            <div class="desc">Spin-off con el capítulo 207 incluido.</div>
+            <span class="ver">Leer</span>
+          </div>
+        </button>
+        <button class="tarjeta tarjeta-lector media-card lector-btn" type="button" data-manga="doujin" data-detalle="Doujin-ban · capítulo 35">
+          <div class="media-cover">
+            <img src="img/doujin-cover.webp" width="360" height="514" loading="lazy" decoding="async" alt="Portada del Doujin-ban" />
+          </div>
+          <div class="media-body">
+            <span class="tag">Capítulo 35</span>
+            <div class="titulo">Doujin-ban</div>
+            <div class="desc">Capítulo 35 incluido.</div>
+            <span class="ver">Leer</span>
+          </div>
+        </button>
+        <button class="tarjeta tarjeta-lector media-card lector-btn" type="button" data-manga="fanbook" data-detalle="Fanbook de Miko e Ishigami">
+          <div class="media-cover">
+            <img src="img/fanbook-cover.webp" width="400" height="566" loading="lazy" decoding="async" alt="Portada del Fanbook de Miko e Ishigami" />
+          </div>
+          <div class="media-body">
+            <span class="tag">Fanbook oficial</span>
+            <div class="titulo">Fanbook</div>
+            <div class="desc">Historia de Miko e Ishigami con ilustraciones extra.</div>
+            <span class="ver">Leer</span>
+          </div>
+        </button>
+        <button class="tarjeta tarjeta-lector media-card lector-btn" type="button" data-manga="manga" data-detalle="Manga principal · tomos 16 a 28">
+          <div class="cover-generic" aria-hidden="true">
+            <strong>16–28</strong>
+            <span>Tomos</span>
+          </div>
+          <div class="media-body">
+            <span class="tag">Manga principal</span>
+            <div class="titulo">Tomos 16 a 28</div>
+            <div class="desc">Continúa la historia principal desde el tomo 16.</div>
+            <span class="ver">Leer</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <section id="fanbook" class="section" aria-labelledby="fanbook-title">
+      <div class="fanbook-ficha">
+        <img class="fanbook-portada" src="img/fanbook-cover.webp" width="400" height="566" loading="lazy" decoding="async" alt="Portada del Fanbook de Miko e Ishigami oficial" />
+        <div class="fanbook-info">
+          <h2 id="fanbook-title">Fanbook de Miko e Ishigami</h2>
+          <p>Novela oficial del último fanbook de Kaguya-sama: Ishigami Yuu quiere regalar. Incluye la portada, las páginas de la historia y una ilustración extra, con lector integrado y navegación por teclado.</p>
+          <button id="btnLeerFanbook" class="btn btn-primary" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
+            <span>Leer fanbook</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="personajes" class="section" aria-labelledby="personajes-title">
+      <div class="section-head">
+        <div>
+          <h2 id="personajes-title">Sinopsis y personajes</h2>
+          <p class="section-sub">El consejo estudiantil de la academia Shuchiin.</p>
+        </div>
+      </div>
+      <p id="sinopsis" class="synopsis">Kaguya Shinomiya, heredera de una familia rica y orgullosa, y Miyuki Shirogane, presidente del consejo estudiantil, compiten para ser los primeros en confesar sus sentimientos. Cada uno intenta conquistar al otro mediante estrategias y juegos mentales, mientras ambos se esconden tras su orgullo.</p>
+      <div class="personajes">
+        <article class="personaje">
+          <img src="img/ch-kaguya.webp" width="230" height="346" loading="lazy" decoding="async" alt="Kaguya Shinomiya" />
+          <div class="ficha">
+            <div class="nombre">Kaguya Shinomiya</div>
+            <div class="rol">Heredera de la familia Shinomiya. Orgullosa y brillante; quiere confesar primero, pero lo esconde tras un plan.</div>
+          </div>
+        </article>
+        <article class="personaje">
+          <img src="img/ch-shirogane.webp" width="230" height="358" loading="lazy" decoding="async" alt="Miyuki Shirogane" />
+          <div class="ficha">
+            <div class="nombre">Miyuki Shirogane</div>
+            <div class="rol">Presidente del consejo estudiantil. Responsable y competitivo; también quiere ser el primero en confesar.</div>
+          </div>
+        </article>
+        <article class="personaje">
+          <img src="img/ch-chika.webp" width="230" height="346" loading="lazy" decoding="async" alt="Chika Fujiwara" />
+          <div class="ficha">
+            <div class="nombre">Chika Fujiwara</div>
+            <div class="rol">La alegre e impulsiva hija del secretario general. Mejor amiga de Kaguya y motor de las bromas del grupo.</div>
+          </div>
+        </article>
+        <article class="personaje">
+          <img src="img/ch-ishigami.webp" width="230" height="346" loading="lazy" decoding="async" alt="Yu Ishigami" />
+          <div class="ficha">
+            <div class="nombre">Yu Ishigami</div>
+            <div class="rol">El tesorero del consejo. Tiene mala fama y le cuesta encajar, pero es leal y una gran fuente de humor.</div>
+          </div>
+        </article>
+        <article class="personaje">
+          <img src="img/ch-iino.webp" width="230" height="346" loading="lazy" decoding="async" alt="Miko Iino" />
+          <div class="ficha">
+            <div class="nombre">Miko Iino</div>
+            <div class="rol">Responsable de disciplina. Estricta y justa, choca a menudo con Ishigami aunque comparten más de lo que creen.</div>
+          </div>
+        </article>
+        <article class="personaje">
+          <img src="img/ch-hayasaka.webp" width="230" height="346" loading="lazy" decoding="async" alt="Ai Hayasaka" />
+          <div class="ficha">
+            <div class="nombre">Ai Hayasaka</div>
+            <div class="rol">Asistente personal de Kaguya. Fría, eficiente y leal; se infiltra en la vida escolar para ayudarla con sus planes.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="extras" class="section" aria-labelledby="extras-title">
+      <div class="section-head">
+        <div>
+          <h2 id="extras-title">Extras</h2>
+          <p class="section-sub">Momentos clave y música de la serie.</p>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Extras">
+        <button class="tab-btn activo" type="button" data-tab="momentos" role="tab" aria-selected="true">Momentos clave</button>
+        <button class="tab-btn" type="button" data-tab="musica" role="tab" aria-selected="false">Música (OP/ED)</button>
+      </div>
+      <div id="panel-momentos" class="panel-extra activo" role="tabpanel">
+        <div class="tarjetas">
+          <div class="tarjeta">
+            <div class="titulo">El dilema de Kaguya</div>
+            <div class="desc">El clásico juego de estrategia para que los dos se den el brazo a torcer.</div>
+          </div>
+          <div class="tarjeta">
+            <div class="titulo">El Día de San Valentín</div>
+            <div class="desc">Chika y el entorno alimentan la rivalidad con varias sorpresas.</div>
+          </div>
+          <div class="tarjeta">
+            <div class="titulo">El consejo estudiantil</div>
+            <div class="desc">Escenas de cotidiano y comedia con el grupo del colegio.</div>
+          </div>
+        </div>
+      </div>
+      <div id="panel-musica" class="panel-extra" role="tabpanel">
+        <div class="tarjetas">
+          <div class="tarjeta">
+            <div class="titulo">Apertura (OP) — Temporada 1</div>
+            <div class="desc">Tema de apertura de la temporada.</div>
+          </div>
+          <div class="tarjeta">
+            <div class="titulo">Final (ED) — Temporada 1</div>
+            <div class="desc">Tema de cierre de la temporada.</div>
+          </div>
+        </div>
+      </div>
+      <div class="acciones-extra">
+        <button id="btnUltimoCap" class="btn btn-soft" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg>
+          <span>Ir al último capítulo abierto</span>
+        </button>
+        <span id="ultimoCapInfo" class="sub-info"></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">LW</span>
+        <span>Love is War · Kaguya-sama</span>
+      </div>
+      <div class="footer-links">
+        <a href="#top">Inicio</a>
+        <a href="admin.html">Panel admin</a>
+      </div>
+      <button id="btnTopo" class="btn btn-ghost btn-sm" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"></use></svg>
+        <span>Volver arriba</span>
+      </button>
+    </div>
+  </footer>
+
+  <nav class="mobile-nav" aria-label="Navegación principal">
+    <a href="#top"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg><span>Inicio</span></a>
+    <a href="#capitulos"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg><span>Capítulos</span></a>
+    <a href="#cine"><svg class="icon" aria-hidden="true"><use href="#i-film"></use></svg><span>Cine</span></a>
+    <a href="#manga"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg><span>Manga</span></a>
+  </nav>
 
   <div id="fanbookOverlay" class="fanbook-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="fanbookTitulo">
     <div class="fanbook-barra">
@@ -951,9 +1924,15 @@
         <span id="fanbookContador" class="sub-info">1 / 16</span>
       </div>
       <div class="fanbook-botones">
-        <button id="fanbookAnterior" class="btn-accion" type="button">Anterior</button>
-        <button id="fanbookSiguiente" class="btn-accion btn-op" type="button">Siguiente</button>
-        <button id="fanbookCerrar" class="btn-accion btn-ed" type="button">Cerrar</button>
+        <button id="fanbookAnterior" class="btn btn-soft btn-sm" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+          <span>Anterior</span>
+        </button>
+        <button id="fanbookSiguiente" class="btn btn-primary btn-sm" type="button">
+          <span>Siguiente</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+        </button>
+        <button id="fanbookCerrar" class="btn btn-danger-ghost btn-sm" type="button">Cerrar</button>
       </div>
     </div>
     <div id="fanbookVista" class="fanbook-vista" tabindex="0">
@@ -961,32 +1940,36 @@
     </div>
   </div>
 
-  <div id="salaOverlay" class="sala-overlay" hidden>
+  <div id="salaOverlay" class="sala-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="salaTitulo">
     <div class="sala-modal">
-      <h2>Modo sala</h2>
+      <h2 id="salaTitulo">Modo sala</h2>
+      <p class="sala-ayuda">Crea una sala y comparte el código, o únete a una que ya exista para ver juntos.</p>
       <label>Tu nombre
-        <input id="salaNombre" maxlength="20" placeholder="Ej: Mijail" autocomplete="off" />
+        <input id="salaNombre" name="nombre" maxlength="20" placeholder="Ej.: Mijail…" autocomplete="off" />
       </label>
       <div class="sala-fila">
         <label>Personas (cupo)
-          <select id="salaCupo">
+          <select id="salaCupo" name="cupo">
             <option>2</option>
             <option>3</option>
             <option selected>4</option>
           </select>
         </label>
-        <button id="salaCrear" class="btn-accion btn-op" type="button">Crear sala</button>
+        <button id="salaCrear" class="btn btn-primary" type="button">Crear sala</button>
       </div>
       <div class="sala-fila">
         <label>Código de sala
-          <input id="salaCodigo" maxlength="6" placeholder="Ej: ABC123" autocomplete="off" style="text-transform:uppercase" />
+          <input id="salaCodigo" name="codigo" maxlength="6" placeholder="Ej.: ABC123…" autocomplete="off" spellcheck="false" autocapitalize="characters" style="text-transform:uppercase" />
         </label>
-        <button id="salaUnir" class="btn-accion" type="button">Unirse</button>
+        <button id="salaUnir" class="btn btn-soft" type="button">Unirme</button>
       </div>
-      <p id="salaError" class="sala-error"></p>
-      <button id="salaCerrar" class="btn-accion" type="button">Cancelar</button>
+      <p id="salaError" class="sala-error" role="alert"></p>
+      <div class="sala-cerrar-fila">
+        <button id="salaCerrar" class="btn btn-ghost btn-sm" type="button">Cancelar</button>
+      </div>
     </div>
   </div>
-  <script src="app.js" defer></script>
+
+  <script src="app.js?v=4" defer></script>
 </body>
 </html>
