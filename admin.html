@@ -204,6 +204,7 @@
   <script>
     'use strict';
     const CONFIG_URLS = [
+      './config.json',
       'https://raw.githubusercontent.com/mijailXD2/Mijail-server/main/Config.json',
       'https://cdn.jsdelivr.net/gh/mijailXD2/Mijail-server@main/Config.json'
     ];
@@ -271,33 +272,73 @@
       chip.className = 'chip' + (clase ? ' ' + clase : '');
     }
 
+    async function descargarConfig(url) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      try {
+        const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), {
+          cache: 'no-store',
+          signal: ctrl.signal
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const cfg = await r.json();
+        const server = String((cfg && cfg.server_url) || '').trim().replace(/\/+$/, '');
+        if (!/^https?:\/\//i.test(server)) throw new Error('server_url no válida');
+        return { server: server, cfg: cfg, ts: Date.parse(String((cfg && cfg.actualizado) || '')) || 0 };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function obtenerConfigPwa() {
+      return new Promise((resolve, reject) => {
+        let mejor = null;
+        let fallos = 0;
+        let cerrado = false;
+        let espera = null;
+        const cerrar = () => {
+          if (cerrado || !mejor) return;
+          cerrado = true;
+          clearTimeout(espera);
+          resolve(mejor);
+        };
+        CONFIG_URLS.forEach((url) => {
+          descargarConfig(url).then((res) => {
+            if (cerrado) return;
+            if (!mejor || res.ts > mejor.ts) mejor = res;
+            if (!espera) espera = setTimeout(cerrar, 250);
+          }).catch(() => {
+            fallos++;
+            if (!mejor && fallos === CONFIG_URLS.length) {
+              cerrado = true;
+              reject(new Error('No se pudo cargar Config.json'));
+            }
+          });
+        });
+      });
+    }
+
     async function resolverServidor() {
-      let ultimoError = null;
-      for (const url of CONFIG_URLS) {
-        try {
-          const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          const cfg = await r.json();
-          const server = String((cfg && cfg.server_url) || '').trim().replace(/\/+$/, '');
-          if (!/^https?:\/\//i.test(server)) throw new Error('server_url no válida');
-          SERVER_URL = server;
-          localStorage.setItem(LS_SERVER, SERVER_URL);
-          ultimoChequeoConfig = Date.now();
-          $('serverInfo').textContent = 'Servidor actual: ' + SERVER_URL.replace(/^https?:\/\//, '')
-            + (cfg.actualizado ? ' · Config.json ' + String(cfg.actualizado).replace('T', ' ').slice(0, 16) : '');
-          return true;
-        } catch (e) {
-          ultimoError = e;
-        }
-      }
-      const cache = localStorage.getItem(LS_SERVER) || '';
-      if (/^https?:\/\//i.test(cache)) {
-        SERVER_URL = cache.replace(/\/+$/, '');
-        $('serverInfo').textContent = 'Servidor guardado: ' + SERVER_URL.replace(/^https?:\/\//, '') + ' · no se pudo leer Config.json';
+      try {
+        const res = await obtenerConfigPwa();
+        SERVER_URL = res.server;
+        localStorage.setItem(LS_SERVER, SERVER_URL);
+        ultimoChequeoConfig = Date.now();
+        const cfg = res.cfg || {};
+        $('serverInfo').textContent = 'Servidor actual: ' + SERVER_URL.replace(/^https?:\/\//, '')
+          + (cfg.actualizado ? ' · Config.json ' + String(cfg.actualizado).replace('T', ' ').slice(0, 16) : '');
         return true;
+      } catch (e) {
+        ultimoChequeoConfig = Date.now();
+        const cache = localStorage.getItem(LS_SERVER) || '';
+        if (/^https?:\/\//i.test(cache)) {
+          SERVER_URL = cache.replace(/\/+$/, '');
+          $('serverInfo').textContent = 'Servidor guardado: ' + SERVER_URL.replace(/^https?:\/\//, '') + ' · no se pudo leer Config.json';
+          return true;
+        }
+        $('serverInfo').textContent = 'No se pudo leer Config.json ni hay servidor guardado.';
+        return false;
       }
-      $('serverInfo').textContent = 'No se pudo leer Config.json ni hay servidor guardado.';
-      return false;
     }
 
     function hace(ts) {
@@ -440,7 +481,7 @@
           vacio($('viendo'), 'Sin datos todavía.');
           vacio($('eventos'), 'Sin datos todavía.');
         }
-        if (Date.now() - ultimoChequeoConfig > 20000) {
+        if (Date.now() - ultimoChequeoConfig > 8000) {
           const ok = await resolverServidor();
           if (ok) setTimeout(() => { if (clave) pedirEstado(); }, 0);
         }
@@ -746,7 +787,10 @@
       });
       $('btnLogout').addEventListener('click', () => cerrarSesion(''));
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && clave) pedirEstado();
+        if (!document.hidden && clave) {
+          resolverServidor();
+          pedirEstado();
+        }
       });
 
       const configOk = await resolverServidor();
@@ -770,6 +814,12 @@
       setInterval(() => {
         if (clave && !document.hidden) pedirEstado();
       }, 5000);
+      setInterval(async () => {
+        if (!clave || document.hidden) return;
+        const antes = SERVER_URL;
+        await resolverServidor();
+        if (clave && SERVER_URL && SERVER_URL !== antes) pedirEstado();
+      }, 15000);
     }
 
     iniciar();

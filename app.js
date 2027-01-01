@@ -1,5 +1,6 @@
 "use strict";
 const CONFIG_URLS = [
+  "./config.json",
   "https://raw.githubusercontent.com/mijailXD2/Mijail-server/main/Config.json",
   "https://cdn.jsdelivr.net/gh/mijailXD2/Mijail-server@main/Config.json"
 ];
@@ -7,6 +8,7 @@ const LS_SERVER = "liwa_server_url";
 let SERVER_URL = "";
 let CONFIG_ACTUAL = null;
 let deferredInstallPrompt = null;
+let alFallarServidor = null;
 
 function apiUrl(path) {
   return SERVER_URL + path;
@@ -17,22 +19,49 @@ function mediaUrl(path) {
   return SERVER_URL + "/" + encodeURI(limpio).replace(/#/g, "%23");
 }
 
-async function obtenerConfigRemota() {
-  let ultimoError = null;
-  for (const url of CONFIG_URLS) {
-    try {
-      const sep = url.indexOf("?") >= 0 ? "&" : "?";
-      const r = await fetch(url + sep + "t=" + Date.now(), { cache: "no-store" });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const cfg = await r.json();
-      const server = String((cfg && cfg.server_url) || "").trim().replace(/\/+$/, "");
-      if (!/^https?:\/\//i.test(server)) throw new Error("server_url no válida");
-      return { server: server, cfg: cfg };
-    } catch (e) {
-      ultimoError = e;
-    }
+async function descargarConfig(url) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 4000);
+  try {
+    const sep = url.indexOf("?") >= 0 ? "&" : "?";
+    const r = await fetch(url + sep + "t=" + Date.now(), { cache: "no-store", signal: ctrl.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const cfg = await r.json();
+    const server = String((cfg && cfg.server_url) || "").trim().replace(/\/+$/, "");
+    if (!/^https?:\/\//i.test(server)) throw new Error("server_url no válida");
+    const ts = Date.parse(String((cfg && cfg.actualizado) || "")) || 0;
+    return { server: server, cfg: cfg, ts: ts };
+  } finally {
+    clearTimeout(timer);
   }
-  throw ultimoError || new Error("No se pudo cargar Config.json");
+}
+
+function obtenerConfigRemota() {
+  return new Promise((resolve, reject) => {
+    let mejor = null;
+    let fallos = 0;
+    let cerrado = false;
+    let espera = null;
+    const cerrar = () => {
+      if (cerrado || !mejor) return;
+      cerrado = true;
+      clearTimeout(espera);
+      resolve(mejor);
+    };
+    CONFIG_URLS.forEach((url) => {
+      descargarConfig(url).then((res) => {
+        if (cerrado) return;
+        if (!mejor || res.ts > mejor.ts) mejor = res;
+        if (!espera) espera = setTimeout(cerrar, 250);
+      }).catch(() => {
+        fallos++;
+        if (!mejor && fallos === CONFIG_URLS.length) {
+          cerrado = true;
+          reject(new Error("No se pudo cargar Config.json"));
+        }
+      });
+    });
+  });
 }
 
 function pintarEstadoChip(texto, clase) {
@@ -58,7 +87,8 @@ async function comprobarServidor() {
     return d;
   } catch (e) {
     pintarEstadoChip("Servidor no responde", "rojo");
-    if (info) info.textContent = SERVER_URL.replace(/^https?:\/\//, "") + " · reintentando cada 20 s…";
+    if (info) info.textContent = SERVER_URL.replace(/^https?:\/\//, "") + " · reintentando cada 15 s…";
+    if (typeof alFallarServidor === "function") alFallarServidor();
     return null;
   }
 }
@@ -98,7 +128,7 @@ async function main() {
   if (overlay) overlay.hidden = true;
   pintarEstadoChip("Conectando…", "");
   comprobarServidor();
-  setInterval(comprobarServidor, 20000);
+  setInterval(comprobarServidor, 15000);
 
   const btnInstalar = document.getElementById("btnInstalar");
   if (btnInstalar) {
@@ -1055,12 +1085,17 @@ async function main() {
       setInterval(consultarAvisos, 15000);
 
       // Si el túnel rota, la PWA toma la nueva URL sin reinstalar.
-      setInterval(async () => {
+      let revisandoTunel = false;
+      async function revisarTunel() {
+        if (revisandoTunel) return;
+        revisandoTunel = true;
         try {
           const nueva = await obtenerConfigRemota();
           if (nueva.server && nueva.server !== SERVER_URL) {
             SERVER_URL = nueva.server;
+            CONFIG_ACTUAL = nueva.cfg;
             localStorage.setItem(LS_SERVER, SERVER_URL);
+            localStorage.setItem("liwa_config_ts", String(Date.now()));
             document.getElementById("linkManga").href = SERVER_URL + "/manga";
             if (sala.activa) {
               salirSala();
@@ -1069,9 +1104,22 @@ async function main() {
               mostrarToast("Túnel actualizado automáticamente.");
             }
             comprobarServidor();
+          } else if (nueva.cfg && nueva.cfg.actualizado) {
+            CONFIG_ACTUAL = nueva.cfg;
           }
         } catch (e) {}
-      }, 60000);
+        finally {
+          revisandoTunel = false;
+        }
+      }
+      alFallarServidor = revisarTunel;
+      setInterval(() => { if (!document.hidden) revisarTunel(); }, 15000);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          revisarTunel();
+          comprobarServidor();
+        }
+      });
 }
 
 main();

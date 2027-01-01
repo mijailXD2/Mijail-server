@@ -2,7 +2,7 @@
 
 // Shell estable de la PWA. Solo cachea archivos propios de GitHub Pages;
 // nunca intercepta el túnel, videos, API ni audio.
-const CACHE = 'liwa-shell-v2';
+const CACHE = 'liwa-shell-v3';
 const SHELL = [
   './',
   './index.html',
@@ -38,6 +38,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(new URL('./', self.location).pathname)) return;
+  // La configuración del túnel siempre va directa a la red, sin caché del service worker.
+  if (/\/(?:config|Config)\.json$/i.test(url.pathname)) return;
 
   if (req.mode === 'navigate') {
     event.respondWith(
