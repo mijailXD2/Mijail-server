@@ -151,7 +151,7 @@ async function main() {
   }
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=5").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=6").catch(() => {});
     });
   }
 
@@ -456,7 +456,6 @@ async function main() {
     btnSiguiente.disabled = idx >= CAPITULOS.length - 1;
     actualizarInfoUltimoCap();
 
-    player.load();
     if (reproducir) {
       player.play().catch(() => {});
       notificarCapitulo(idx);
@@ -475,7 +474,6 @@ async function main() {
     btnOp.disabled = true;
     btnEd.disabled = true;
     player.src = mediaUrl(peli.archivo);
-    player.load();
     player.play().catch(() => {});
     document.querySelector(".reproductor-box").scrollIntoView({ behavior: "smooth", block: "center" });
   }
