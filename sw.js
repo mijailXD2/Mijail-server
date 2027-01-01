@@ -2,7 +2,7 @@
 
 // Shell estable de la PWA. Solo cachea archivos propios de GitHub Pages;
 // nunca intercepta el túnel, videos, API ni audio.
-const CACHE = 'liwa-shell-v4';
+const CACHE = 'liwa-shell-v5';
 const SHELL = [
   './',
   './index.html',
@@ -16,7 +16,8 @@ const SHELL = [
   './fonts/manrope-latin.woff2',
   './fonts/instrument-serif-latin.woff2',
   './fonts/instrument-serif-italic-latin.woff2',
-  './img/hero.webp'
+  './img/hero.webp',
+  './img/player-poster.webp'
 ];
 
 self.addEventListener('install', (event) => {

@@ -10,6 +10,14 @@ let CONFIG_ACTUAL = null;
 let deferredInstallPrompt = null;
 let alFallarServidor = null;
 
+function prefiereMovimientoReducido() {
+  try {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  } catch (e) {
+    return false;
+  }
+}
+
 function apiUrl(path) {
   return SERVER_URL + path;
 }
@@ -126,6 +134,7 @@ async function main() {
     }
   }
   if (overlay) overlay.hidden = true;
+  document.documentElement.classList.add("app-ready");
   pintarEstadoChip("Conectando…", "");
   comprobarServidor();
   setInterval(comprobarServidor, 15000);
@@ -142,7 +151,7 @@ async function main() {
   }
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=5").catch(() => {});
     });
   }
 
@@ -395,9 +404,11 @@ async function main() {
   function pintarVistosSolo() {
     botones.forEach((b, i) => {
       const clave = claveCap(CAPITULOS[i]);
-      b.classList.toggle("visto", vistos.has(clave));
-      toggles[i].classList.toggle("activo", vistos.has(clave));
-      toggles[i].textContent = vistos.has(clave) ? "✓ Visto" : "Marcar visto";
+      const visto = vistos.has(clave);
+      b.classList.toggle("visto", visto);
+      toggles[i].classList.toggle("activo", visto);
+      toggles[i].setAttribute("aria-pressed", visto ? "true" : "false");
+      toggles[i].textContent = visto ? "✓ Visto" : "Marcar visto";
     });
     actualizarContadorVistos();
   }
@@ -479,6 +490,9 @@ async function main() {
     fanbookAnterior.disabled = fanbookIdx === 0;
     fanbookSiguiente.disabled = fanbookIdx === FANBOOK_PAGINAS.length - 1;
     fanbookVista.scrollTop = 0;
+    fanbookImagen.classList.remove("entra");
+    void fanbookImagen.offsetWidth;
+    fanbookImagen.classList.add("entra");
     [fanbookIdx + 1, fanbookIdx - 1].forEach((i) => {
       if (i >= 0 && i < FANBOOK_PAGINAS.length) {
         const im = new Image();
@@ -556,6 +570,8 @@ async function main() {
 
   // --- Búsqueda y filtro por temporada ---
   let temporadaActiva = "all";
+  let filtroYaAplicado = false;
+  let filtroAnimTimer = null;
   const filterChips = Array.from(document.querySelectorAll(".filter-chip"));
   const seasonCards = Array.from(document.querySelectorAll(".season-card"));
 
@@ -569,7 +585,16 @@ async function main() {
       const wrap = botones[i].parentElement;
       botones[i].style.display = coincide ? "" : "none";
       toggles[i].style.display = coincide ? "" : "none";
-      if (wrap) wrap.style.display = coincide ? "" : "none";
+      if (wrap) {
+        wrap.style.display = coincide ? "" : "none";
+        if (coincide) wrap.style.setProperty("--stagger", String(visibles));
+      }
+      const badge = botones[i].querySelector(".cap-badge");
+      if (badge) {
+        badge.textContent = temporadaActiva === "all"
+          ? etiquetaHero(item)
+          : `${(item.temporada === 4 ? "Especial" : "Capítulo")} ${item.cap}`;
+      }
       if (coincide) visibles++;
     });
     if (contadorCaps) {
@@ -579,6 +604,14 @@ async function main() {
         : `${CAPITULOS.length} capítulos`;
     }
     sinResultados.style.display = visibles === 0 ? "block" : "none";
+    if (capsGrid && filtroYaAplicado && !prefiereMovimientoReducido()) {
+      capsGrid.classList.remove("filtro-anim");
+      void capsGrid.offsetWidth;
+      capsGrid.classList.add("filtro-anim");
+      if (filtroAnimTimer) clearTimeout(filtroAnimTimer);
+      filtroAnimTimer = setTimeout(() => capsGrid.classList.remove("filtro-anim"), 700);
+    }
+    filtroYaAplicado = true;
   }
 
   function activarTemporada(valor, desplazar) {
@@ -619,6 +652,8 @@ async function main() {
     {
       const prefijos = { 1: "ep", 2: "s2_ep", 3: "s3_ep", 4: "esp_ep" };
       const prefijo = prefijos[item.temporada || 1] || "ep";
+      const media = document.createElement("span");
+      media.className = "cap-media";
       const miniatura = document.createElement("img");
       miniatura.className = "cap-thumb";
       miniatura.alt = "";
@@ -628,7 +663,18 @@ async function main() {
       miniatura.decoding = "async";
       miniatura.src = mediaUrl(`thumbs/${prefijo}${String(item.cap).padStart(2, "0")}.jpg`);
       miniatura.onerror = () => miniatura.remove();
-      btn.appendChild(miniatura);
+      media.appendChild(miniatura);
+      const play = document.createElement("span");
+      play.className = "cap-play";
+      play.setAttribute("aria-hidden", "true");
+      play.innerHTML = '<svg class="icon" focusable="false"><use href="#i-play"></use></svg>';
+      media.appendChild(play);
+      const vistoFlag = document.createElement("span");
+      vistoFlag.className = "cap-visto-flag";
+      vistoFlag.setAttribute("aria-hidden", "true");
+      vistoFlag.innerHTML = '<svg class="icon" focusable="false"><use href="#i-check"></use></svg>Visto';
+      media.appendChild(vistoFlag);
+      btn.appendChild(media);
     }
     const info = document.createElement("span");
     info.className = "cap-info";
@@ -692,7 +738,8 @@ async function main() {
   const tabBtns = document.querySelectorAll(".tab-btn");
   const panels = {
     momentos: document.getElementById("panel-momentos"),
-    musica: document.getElementById("panel-musica")
+    musica: document.getElementById("panel-musica"),
+    reglas: document.getElementById("panel-reglas")
   };
   tabBtns.forEach((tab) => {
     tab.addEventListener("click", () => {
@@ -701,7 +748,9 @@ async function main() {
         t.setAttribute("aria-selected", t === tab ? "true" : "false");
       });
       tab.classList.add("activo");
-      Object.keys(panels).forEach((k) => panels[k].classList.toggle("activo", k === tab.dataset.tab));
+      Object.keys(panels).forEach((k) => {
+        if (panels[k]) panels[k].classList.toggle("activo", k === tab.dataset.tab);
+      });
     });
   });
 
@@ -1060,6 +1109,319 @@ async function main() {
   const guardado = parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10);
   const inicioIdx = Number.isNaN(guardado) ? 0 : Math.min(Math.max(guardado, 0), CAPITULOS.length - 1);
   seleccionarCapitulo(inicioIdx, false);
+
+  // --- Tematización viva: voces, Operación Kaguya, revelado, inclinación y navegación ---
+  const movimientoReducido = prefiereMovimientoReducido();
+
+  // Voces del consejo estudiantil (carrusel accesible)
+  const VOCES = [
+    { nombre: "Kaguya Shinomiya", rol: "Heredera Shinomiya", frase: "«Qué adorable.»", img: "img/ch-kaguya.webp" },
+    { nombre: "Chika Fujiwara", rol: "Secretaria general", frase: "«¡Chikatto Chika Chika!»", img: "img/ch-chika.webp" },
+    { nombre: "Miyuki Shirogane", rol: "Presidente del consejo", frase: "«Miyuki Shirogane quiere mirar la luna.»", img: "img/ch-shirogane.webp" },
+    { nombre: "Yu Ishigami", rol: "Tesorero del consejo", frase: "«Quiero morir.»", img: "img/ch-ishigami.webp" },
+    { nombre: "Miko Iino", rol: "Disciplina del consejo", frase: "«Miko Iino no puede amar.»", img: "img/ch-iino.webp" },
+    { nombre: "Ai Hayasaka", rol: "Asistente personal", frase: "«Ai Hayasaka quiere conquistarlo.»", img: "img/ch-hayasaka.webp" }
+  ];
+  const vocesTrack = document.getElementById("vocesTrack");
+  const vocesDots = document.getElementById("vocesDots");
+  const vocesPausa = document.getElementById("vocesPausa");
+  const vocesPrev = document.getElementById("vocesPrev");
+  const vocesNext = document.getElementById("vocesNext");
+  const vocesBox = document.querySelector(".voces");
+  const vozFiguras = [];
+  const vozDots = [];
+  let vozIdx = 0;
+  let vozTimer = null;
+  let vozPausada = movimientoReducido;
+  let vocesEnPausaTemporal = false;
+
+  function mostrarVoz(idx) {
+    if (!vozFiguras.length) return;
+    const n = ((idx % vozFiguras.length) + vozFiguras.length) % vozFiguras.length;
+    vozIdx = n;
+    vozFiguras.forEach((fig, i) => {
+      const activa = i === n;
+      fig.classList.toggle("activa", activa);
+      fig.setAttribute("aria-hidden", activa ? "false" : "true");
+    });
+    vozDots.forEach((dot, i) => {
+      const activa = i === n;
+      dot.classList.toggle("activa", activa);
+      if (activa) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+  }
+
+  function programarVoz() {
+    if (vozTimer) clearInterval(vozTimer);
+    vozTimer = null;
+    if (vozPausada || vocesEnPausaTemporal || document.hidden || vozFiguras.length < 2) return;
+    vozTimer = setInterval(() => mostrarVoz(vozIdx + 1), 6200);
+  }
+
+  function pintarPausaVoz() {
+    if (!vocesPausa) return;
+    vocesPausa.setAttribute("aria-pressed", vozPausada ? "true" : "false");
+    vocesPausa.setAttribute("aria-label", vozPausada ? "Reanudar rotación de frases" : "Pausar rotación de frases");
+    const use = vocesPausa.querySelector("use");
+    if (use) use.setAttribute("href", vozPausada ? "#i-play" : "#i-pause");
+  }
+
+  if (vocesTrack && vocesDots) {
+    vocesTrack.innerHTML = "";
+    vocesDots.innerHTML = "";
+    VOCES.forEach((voz, i) => {
+      const fig = document.createElement("figure");
+      fig.className = "voz" + (i === 0 ? " activa" : "");
+      fig.setAttribute("aria-hidden", i === 0 ? "false" : "true");
+      const img = document.createElement("img");
+      img.className = "voz-avatar";
+      img.src = voz.img;
+      img.width = 230;
+      img.height = 346;
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      const cap = document.createElement("figcaption");
+      const quote = document.createElement("blockquote");
+      quote.textContent = voz.frase;
+      const autor = document.createElement("span");
+      autor.className = "voz-autor";
+      const strong = document.createElement("strong");
+      strong.textContent = voz.nombre;
+      autor.appendChild(strong);
+      autor.appendChild(document.createTextNode(" · " + voz.rol));
+      cap.appendChild(quote);
+      cap.appendChild(autor);
+      fig.appendChild(img);
+      fig.appendChild(cap);
+      vocesTrack.appendChild(fig);
+      vozFiguras.push(fig);
+
+      const dot = document.createElement("button");
+      dot.className = "voz-dot" + (i === 0 ? " activa" : "");
+      dot.type = "button";
+      dot.setAttribute("aria-label", `Ver frase de ${voz.nombre}`);
+      if (i === 0) dot.setAttribute("aria-current", "true");
+      dot.addEventListener("click", () => {
+        mostrarVoz(i);
+        programarVoz();
+      });
+      vocesDots.appendChild(dot);
+      vozDots.push(dot);
+    });
+    mostrarVoz(0);
+    pintarPausaVoz();
+    programarVoz();
+    if (vocesPausa) {
+      vocesPausa.addEventListener("click", () => {
+        vozPausada = !vozPausada;
+        pintarPausaVoz();
+        programarVoz();
+      });
+    }
+    if (vocesPrev) vocesPrev.addEventListener("click", () => { mostrarVoz(vozIdx - 1); programarVoz(); });
+    if (vocesNext) vocesNext.addEventListener("click", () => { mostrarVoz(vozIdx + 1); programarVoz(); });
+    if (vocesBox) {
+      vocesBox.addEventListener("pointerenter", () => {
+        if (vozFiguras.length < 2) return;
+        vocesEnPausaTemporal = true;
+        programarVoz();
+      });
+      vocesBox.addEventListener("pointerleave", () => {
+        vocesEnPausaTemporal = false;
+        programarVoz();
+      });
+      vocesBox.addEventListener("focusin", () => {
+        vocesEnPausaTemporal = true;
+        programarVoz();
+      });
+      vocesBox.addEventListener("focusout", () => {
+        setTimeout(() => {
+          if (vocesBox.contains(document.activeElement)) return;
+          vocesEnPausaTemporal = false;
+          programarVoz();
+        }, 0);
+      });
+    }
+    document.addEventListener("visibilitychange", programarVoz);
+  }
+
+  // Operación Kaguya: el consejo elige un capítulo visible al azar
+  const btnOperacion = document.getElementById("btnOperacion");
+  const btnOperacionLabel = document.getElementById("btnOperacionLabel");
+  const operacionResultado = document.getElementById("operacionResultado");
+  let operacionTimer = null;
+  let operacionEligiendo = false;
+
+  function capitulosVisibles() {
+    const lista = [];
+    CAPITULOS.forEach((item, i) => {
+      if (botones[i] && botones[i].style.display !== "none") lista.push({ item, i });
+    });
+    return lista;
+  }
+
+  function limpiarElegidos() {
+    if (!capsGrid) return;
+    capsGrid.querySelectorAll(".cap-item.elegido").forEach((el) => el.classList.remove("elegido"));
+  }
+
+  function elegirCapituloKaguya() {
+    if (!btnOperacion || operacionEligiendo) return;
+    const visibles = capitulosVisibles();
+    if (!visibles.length) {
+      if (operacionResultado) operacionResultado.textContent = "No hay capítulos visibles. Cambia el filtro.";
+      if (typeof mostrarToast === "function") mostrarToast("No hay capítulos visibles para elegir.");
+      return;
+    }
+    const elegido = visibles[Math.floor(Math.random() * visibles.length)];
+    const finalizar = () => {
+      if (operacionTimer) {
+        clearInterval(operacionTimer);
+        operacionTimer = null;
+      }
+      limpiarElegidos();
+      operacionEligiendo = false;
+      btnOperacion.disabled = false;
+      btnOperacion.classList.remove("eligiendo");
+      if (btnOperacionLabel) btnOperacionLabel.textContent = "Que decida Kaguya";
+      const wrap = botones[elegido.i].parentElement;
+      if (wrap) wrap.classList.add("elegido");
+      if (operacionResultado) operacionResultado.textContent = `Elegido: ${etiquetaCap(elegido.item)}`;
+      seleccionarCapitulo(elegido.i, true);
+      if (wrap && typeof wrap.scrollIntoView === "function") {
+        wrap.scrollIntoView({ behavior: movimientoReducido ? "auto" : "smooth", block: "center" });
+      }
+      if (typeof mostrarToast === "function") mostrarToast(`Kaguya eligió ${etiquetaCap(elegido.item)}.`);
+      setTimeout(() => {
+        if (wrap) wrap.classList.remove("elegido");
+      }, 1600);
+    };
+    if (movimientoReducido) {
+      finalizar();
+      return;
+    }
+    operacionEligiendo = true;
+    btnOperacion.disabled = true;
+    btnOperacion.classList.add("eligiendo");
+    if (btnOperacionLabel) btnOperacionLabel.textContent = "Consultando al consejo…";
+    if (operacionResultado) operacionResultado.textContent = "Leyendo expedientes…";
+    let pasos = 0;
+    operacionTimer = setInterval(() => {
+      pasos++;
+      if (pasos >= 10) {
+        finalizar();
+        return;
+      }
+      limpiarElegidos();
+      const azar = visibles[Math.floor(Math.random() * visibles.length)];
+      const wrap = botones[azar.i].parentElement;
+      if (wrap) wrap.classList.add("elegido");
+    }, 90);
+  }
+  if (btnOperacion) btnOperacion.addEventListener("click", elegirCapituloKaguya);
+
+  // Revelado escalonado al entrar en pantalla
+  if (!movimientoReducido && "IntersectionObserver" in window) {
+    const gruposRevelar = new Map();
+    const candidatosRevelar = document.querySelectorAll(
+      ".section-head, .synopsis, .media-card, .fanbook-ficha, .personaje, .tarjeta-extra, .tarjeta-regla"
+    );
+    const observadorRevelar = new IntersectionObserver((entradas) => {
+      entradas.forEach((entrada) => {
+        if (!entrada.isIntersecting) return;
+        entrada.target.classList.add("revelado");
+        observadorRevelar.unobserve(entrada.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    candidatosRevelar.forEach((el) => {
+      if (el.classList.contains("revelar")) return;
+      const padre = el.parentElement || document.body;
+      const n = gruposRevelar.get(padre) || 0;
+      gruposRevelar.set(padre, n + 1);
+      el.style.setProperty("--reveal-delay", `${Math.min(n, 6) * 60}ms`);
+      el.classList.add("revelar");
+      observadorRevelar.observe(el);
+    });
+  }
+
+  // Parallax del hero e inclinación de pósters con puntero fino
+  const punteroFino = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  if (!movimientoReducido && punteroFino) {
+    const heroEl = document.querySelector(".hero");
+    if (heroEl) {
+      heroEl.addEventListener("pointermove", (ev) => {
+        const r = heroEl.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const mx = ((ev.clientX - r.left) / r.width - 0.5) * 2;
+        const my = ((ev.clientY - r.top) / r.height - 0.5) * 2;
+        heroEl.style.setProperty("--mx", mx.toFixed(3));
+        heroEl.style.setProperty("--my", my.toFixed(3));
+      });
+      heroEl.addEventListener("pointerleave", () => {
+        heroEl.style.setProperty("--mx", "0");
+        heroEl.style.setProperty("--my", "0");
+      });
+    }
+    document.querySelectorAll("[data-tilt]").forEach((card) => {
+      card.addEventListener("pointermove", (ev) => {
+        const r = card.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const px = (ev.clientX - r.left) / r.width - 0.5;
+        const py = (ev.clientY - r.top) / r.height - 0.5;
+        card.style.setProperty("--tilt-y", `${(px * 8).toFixed(2)}deg`);
+        card.style.setProperty("--tilt-x", `${(-py * 8).toFixed(2)}deg`);
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--tilt-y", "0deg");
+        card.style.setProperty("--tilt-x", "0deg");
+      });
+    });
+  }
+
+  // Cabecera con fondo al hacer scroll y sección activa
+  const siteHeader = document.querySelector(".site-header");
+  const enlacesNav = Array.from(document.querySelectorAll(".site-nav a[href^='#'], .mobile-nav a[href^='#']"));
+  const seccionesNav = [];
+  enlacesNav.forEach((a) => {
+    const id = (a.getAttribute("href") || "").slice(1);
+    if (!id || id === "top" || seccionesNav.some((s) => s.id === id)) return;
+    const el = document.getElementById(id);
+    if (el) seccionesNav.push({ id, el });
+  });
+
+  function actualizarNav() {
+    if (siteHeader) siteHeader.classList.toggle("scrolled", window.scrollY > 10);
+    let actual = window.scrollY < 220 ? "#top" : "";
+    if (window.scrollY >= 220) {
+      const y = window.scrollY + (siteHeader ? siteHeader.offsetHeight : 0) + 180;
+      seccionesNav.forEach((s) => {
+        const top = s.el.getBoundingClientRect().top + window.scrollY;
+        if (top <= y) actual = "#" + s.id;
+      });
+    }
+    enlacesNav.forEach((a) => {
+      const activo = a.getAttribute("href") === actual;
+      a.classList.toggle("activo", activo);
+      if (activo) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  let navPendiente = false;
+  function alHacerScroll() {
+    if (navPendiente) return;
+    navPendiente = true;
+    const ejecutar = () => {
+      navPendiente = false;
+      actualizarNav();
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(ejecutar);
+    else setTimeout(ejecutar, 60);
+  }
+  window.addEventListener("scroll", alHacerScroll, { passive: true });
+  window.addEventListener("resize", alHacerScroll);
+  actualizarNav();
 
       // ===== Integración PWA estable =====
       const PERFIL_KEY = "liwa_profile_name";

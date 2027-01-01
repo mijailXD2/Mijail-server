@@ -14,8 +14,10 @@
   <link rel="icon" type="image/png" href="icons/icon-192.png" />
   <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="img/hero.webp" as="image" type="image/webp" fetchpriority="high" />
   <title>Love is War · Kaguya-sama</title>
+  <script>document.documentElement.classList.add("js");</script>
   <style>
     @font-face {
       font-family: "Instrument Serif";
@@ -76,7 +78,12 @@
     }
     body {
       margin: 0;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(900px 620px at 0% 0%, rgba(215, 35, 76, 0.14), transparent 64%),
+        radial-gradient(800px 560px at 100% 4%, rgba(230, 194, 122, 0.09), transparent 62%),
+        radial-gradient(900px 760px at 100% 72%, rgba(92, 62, 150, 0.10), transparent 64%);
+      background-repeat: no-repeat;
       color: var(--ink);
       font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
       font-size: 1rem;
@@ -183,19 +190,14 @@
     .brand-mark {
       width: 42px;
       height: 42px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
+      display: block;
       flex: none;
-      background: var(--crimson);
-      color: #fff;
-      border: 1px solid var(--gold);
-      box-shadow: inset 0 0 0 2px rgba(10, 9, 16, 0.35);
-      font-family: "Instrument Serif", Georgia, serif;
-      font-size: 1.3rem;
-      line-height: 1;
-      letter-spacing: 0.01em;
+      border-radius: 50%;
+      overflow: visible;
+      filter: drop-shadow(0 6px 14px rgba(215, 35, 76, 0.32));
+      transition: transform 0.45s var(--ease-out), filter 0.3s ease;
     }
+    .brand:hover .brand-mark { transform: rotate(-8deg) scale(1.04); filter: drop-shadow(0 8px 18px rgba(230, 194, 122, 0.28)); }
     .brand-copy { display: flex; flex-direction: column; min-width: 0; }
     .brand-name {
       font-family: "Instrument Serif", Georgia, serif;
@@ -1091,7 +1093,7 @@
     .panel-extra.activo { display: block; }
     .tarjetas {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
     .tarjeta .titulo { font-weight: 700; font-size: 0.9rem; line-height: 1.35; margin-bottom: 5px; }
@@ -1121,7 +1123,7 @@
       font-size: 0.8125rem;
     }
     .footer-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .footer-brand .brand-mark { width: 30px; height: 30px; font-size: 0.9rem; }
+    .footer-brand .brand-mark { width: 30px; height: 30px; }
     .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
     .footer-links a { color: var(--ink-2); text-decoration: none; font-weight: 600; }
     .footer-links a:hover { color: var(--ink); }
@@ -1252,19 +1254,24 @@
       box-shadow: var(--shadow-1);
     }
     .boot-mark {
-      width: 66px;
-      height: 66px;
+      width: 72px;
+      height: 72px;
       margin: 0 auto 14px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: var(--crimson);
-      color: #fff;
-      border: 1px solid var(--gold);
-      box-shadow: inset 0 0 0 3px rgba(10, 9, 16, 0.35);
-      font-family: "Instrument Serif", Georgia, serif;
-      font-size: 1.85rem;
-      line-height: 1;
+      display: block;
+      filter: drop-shadow(0 10px 22px rgba(215, 35, 76, 0.36));
+      animation: bootFloat 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes bootFloat {
+      from { transform: translateY(0) rotate(-3deg); }
+      to { transform: translateY(-5px) rotate(3deg); }
+    }
+    .boot-kicker {
+      margin-bottom: 6px;
+      color: var(--gold);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
     }
     .boot-title {
       font-family: "Instrument Serif", Georgia, serif;
@@ -1319,22 +1326,943 @@
     /* ---------- Navegación inferior móvil ---------- */
     .mobile-nav { display: none; }
 
+    /* ================================================================
+       Tematización Love is War: luna, pétalos, sala de estrategia,
+       expedientes del consejo y movimiento con propósito.
+       ================================================================ */
+
+    /* ---------- Cabecera viva ---------- */
+    .site-header { transition: background-color 0.25s ease, box-shadow 0.25s ease; }
+    .site-header::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold) 24%, var(--crimson) 52%, var(--gold) 76%, transparent);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .site-header.scrolled {
+      background: rgba(10, 9, 16, 0.9);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.36);
+    }
+    .site-nav a { position: relative; }
+    .site-nav a.activo {
+      color: var(--ink);
+      background: var(--surface-2);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+    .mobile-nav a { position: relative; transition: color 0.18s ease, background-color 0.18s ease; }
+    .mobile-nav a.activo { color: var(--gold); background: rgba(230, 194, 122, 0.08); }
+    .mobile-nav a.activo::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      width: 16px;
+      height: 2px;
+      margin-left: -8px;
+      border-radius: 999px;
+      background: var(--crimson);
+    }
+
+    /* ---------- Botones con brillo ---------- */
+    .btn { position: relative; }
+    .btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
+    .btn-primary { overflow: hidden; }
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: -25%;
+      bottom: -25%;
+      left: -70%;
+      width: 36%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transform: translateX(-60%) skewX(-18deg);
+      transition: transform 0.65s var(--ease-out);
+      pointer-events: none;
+    }
+    .btn .icon { transition: transform 0.22s var(--ease-out); }
+    .pwa-chip.verde::before { animation: livePulse 2.4s ease-out infinite; }
+
+    /* ---------- Kicker de sección ---------- */
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: var(--gold);
+      font-family: "Manrope", system-ui, sans-serif;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+    .kicker::before {
+      content: "";
+      width: 22px;
+      height: 1px;
+      flex: none;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .section-head .kicker { margin-bottom: 7px; }
+    .section-head h2 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--gold);
+    }
+    .section-sub .sub-sep { color: var(--gold); margin: 0 3px; }
+
+    /* ---------- Hero cinematográfico ---------- */
+    .hero {
+      border-color: rgba(230, 194, 122, 0.24);
+      box-shadow: 0 30px 76px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      isolation: isolate;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      z-index: 4;
+      background: linear-gradient(90deg, transparent, rgba(230, 194, 122, 0.75), rgba(215, 35, 76, 0.85) 55%, transparent);
+      pointer-events: none;
+    }
+    .hero-art {
+      z-index: 0;
+      transform: translate3d(calc(var(--mx, 0) * -11px), calc(var(--my, 0) * -7px), 0) scale(1.035);
+      transition: transform 0.5s var(--ease-out);
+      will-change: transform;
+    }
+    .hero-art img {
+      animation: heroZoom 26s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    @keyframes heroZoom {
+      from { transform: scale(1); }
+      to { transform: scale(1.075); }
+    }
+    .hero-moon {
+      position: absolute;
+      z-index: 0;
+      top: -42px;
+      right: -34px;
+      width: 300px;
+      height: 300px;
+      color: var(--gold);
+      opacity: 0.62;
+      pointer-events: none;
+    }
+    .moon-orbit {
+      transform-origin: 110px 110px;
+      animation: orbitSpin 44s linear infinite;
+    }
+    .moon-crescent { animation: moonPulse 7s ease-in-out infinite alternate; }
+    .moon-star { animation: starTwinkle 3.8s ease-in-out infinite alternate; }
+    .moon-star.s2 { animation-delay: 1.3s; }
+    .moon-star.s3 { animation-delay: 2.4s; }
+    @keyframes orbitSpin { to { transform: rotate(360deg); } }
+    @keyframes moonPulse {
+      from { opacity: 0.5; }
+      to { opacity: 0.95; }
+    }
+    @keyframes starTwinkle {
+      from { opacity: 0.25; }
+      to { opacity: 0.95; }
+    }
+    .hero-petals {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .petal {
+      position: absolute;
+      top: -9%;
+      left: var(--x);
+      width: var(--s, 11px);
+      height: calc(var(--s, 11px) * 0.7);
+      border-radius: 72% 0 72% 0;
+      background: linear-gradient(135deg, #ffe1e9, #ef7f9e);
+      opacity: 0;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+      animation: petalFall var(--d, 15s) linear infinite;
+      animation-delay: var(--dl, -2s);
+      will-change: transform, opacity;
+    }
+    .petal:nth-child(1) { --x: 7%; --s: 12px; --d: 15s; --dl: -3s; --drift: 70px; --rot: 300deg; }
+    .petal:nth-child(2) { --x: 19%; --s: 8px; --d: 18s; --dl: -10s; --drift: 110px; --rot: 420deg; }
+    .petal:nth-child(3) { --x: 33%; --s: 10px; --d: 14s; --dl: -6s; --drift: -60px; --rot: 360deg; }
+    .petal:nth-child(4) { --x: 49%; --s: 7px; --d: 19s; --dl: -14s; --drift: 80px; --rot: 460deg; }
+    .petal:nth-child(5) { --x: 63%; --s: 11px; --d: 16s; --dl: -1s; --drift: -90px; --rot: 320deg; }
+    .petal:nth-child(6) { --x: 76%; --s: 9px; --d: 17s; --dl: -8s; --drift: 60px; --rot: 400deg; }
+    .petal:nth-child(7) { --x: 88%; --s: 13px; --d: 14s; --dl: -12s; --drift: -70px; --rot: 340deg; }
+    .petal:nth-child(8) { --x: 95%; --s: 8px; --d: 20s; --dl: -5s; --drift: -40px; --rot: 480deg; }
+    @keyframes petalFall {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+      8% { opacity: 0.82; }
+      78% { opacity: 0.62; }
+      100% { opacity: 0; transform: translate3d(var(--drift, 60px), 560px, 0) rotate(var(--rot, 360deg)); }
+    }
+    .hero-inner { z-index: 2; }
+    .hero h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
+    .hero-cry {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.15rem, 1.7vw, 1.38rem);
+      line-height: 1.2;
+      color: var(--gold);
+    }
+    .hero-cry::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      flex: none;
+      background: linear-gradient(90deg, transparent, var(--gold));
+    }
+    .hero-lead { margin-top: 10px; }
+    .pill::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex: none;
+      opacity: 0.9;
+    }
+    .pill:nth-child(2)::before { background: var(--crimson); }
+    .pill:nth-child(3)::before { background: #b79cff; }
+    .pill:nth-child(4)::before { background: var(--jade); }
+    .hero-poster {
+      transform: rotate(2deg) translate3d(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * 9px), 0);
+      transition: transform 0.45s var(--ease-out), box-shadow 0.3s ease;
+      will-change: transform;
+      border-color: rgba(230, 194, 122, 0.42);
+    }
+    .js .hero-copy > * { opacity: 0; transform: translateY(16px); }
+    .js.app-ready .hero-copy > * { animation: heroRise 0.72s var(--ease-out) both; }
+    .js.app-ready .hero-copy > *:nth-child(1) { animation-delay: 0.05s; }
+    .js.app-ready .hero-copy > *:nth-child(2) { animation-delay: 0.12s; }
+    .js.app-ready .hero-copy > *:nth-child(3) { animation-delay: 0.19s; }
+    .js.app-ready .hero-copy > *:nth-child(4) { animation-delay: 0.26s; }
+    .js.app-ready .hero-copy > *:nth-child(5) { animation-delay: 0.33s; }
+    @keyframes heroRise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .js .hero-poster { opacity: 0; }
+    .js.app-ready .hero-poster { animation: posterReveal 0.9s 0.22s var(--ease-out) both; }
+    @keyframes posterReveal {
+      from { opacity: 0; filter: blur(7px); }
+      to { opacity: 1; filter: blur(0); }
+    }
+
+    /* ---------- Sala de estrategia: voces + Operación Kaguya ---------- */
+    .war-room {
+      position: relative;
+      margin-top: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      background:
+        radial-gradient(520px 240px at 100% 0%, rgba(215, 35, 76, 0.16), transparent 68%),
+        radial-gradient(420px 220px at 0% 100%, rgba(230, 194, 122, 0.09), transparent 70%),
+        var(--surface);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.3);
+    }
+    .war-room::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.5;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='%23e6c27a' stroke-opacity='.16'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='18'/%3E%3Ccircle cx='28' cy='28' r='10'/%3E%3Ccircle cx='0' cy='14' r='26'/%3E%3Ccircle cx='56' cy='14' r='26'/%3E%3Ccircle cx='0' cy='-12' r='26'/%3E%3Ccircle cx='56' cy='-12' r='26'/%3E%3C/g%3E%3C/svg%3E");
+      -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 55%, rgba(0, 0, 0, 0.45));
+      mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.25), #000 55%, rgba(0, 0, 0, 0.45));
+    }
+    .war-room::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(230, 194, 122, 0.6), transparent);
+      pointer-events: none;
+    }
+    .war-room-inner {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(250px, 0.95fr);
+      gap: clamp(18px, 3vw, 30px);
+      padding: clamp(18px, 2.8vw, 26px);
+      align-items: stretch;
+    }
+    .voces { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .voces-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .voces-ctrl { display: none; align-items: center; gap: 6px; }
+    .js .voces-ctrl { display: flex; }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      min-height: 34px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 50%;
+      background: rgba(10, 9, 16, 0.45);
+      color: var(--ink-2);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, transform 0.15s var(--ease-out);
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn .icon { width: 15px; height: 15px; }
+    .voces-track { display: grid; flex: 1; align-items: center; min-height: 96px; }
+    .voz {
+      grid-area: 1 / 1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 0;
+      opacity: 0;
+      transform: translateY(8px);
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.36s ease, transform 0.36s var(--ease-out), visibility 0.36s;
+    }
+    .voz.activa { opacity: 1; transform: translateY(0); visibility: visible; pointer-events: auto; }
+    .voz-avatar {
+      width: 64px;
+      height: 64px;
+      flex: none;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center 16%;
+      border: 2px solid rgba(230, 194, 122, 0.6);
+      background: var(--surface-2);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    }
+    .voz blockquote {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.35rem, 2.15vw, 1.72rem);
+      line-height: 1.14;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .voz-autor {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .voz-autor strong { color: var(--gold); font-weight: 700; }
+    .voces-dots { display: none; align-items: center; gap: 2px; margin-left: -4px; }
+    .js .voces-dots { display: flex; }
+    .voz-dot {
+      width: 24px;
+      height: 24px;
+      min-height: 24px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .voz-dot::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      transition: width 0.25s var(--ease-out), background-color 0.25s ease;
+    }
+    .voz-dot.activa::before { width: 18px; background: var(--gold); }
+    .operacion {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 0;
+      padding-left: clamp(16px, 2.4vw, 26px);
+      border-left: 1px solid var(--line);
+    }
+    .operacion-moon {
+      position: absolute;
+      right: -8px;
+      top: -26px;
+      width: 120px;
+      height: 120px;
+      color: var(--gold);
+      opacity: 0.14;
+      pointer-events: none;
+    }
+    .operacion-title {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(1.45rem, 2.2vw, 1.8rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+    .operacion-text {
+      margin: 0;
+      max-width: 34ch;
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      text-wrap: pretty;
+    }
+    .operacion-btn { margin-top: 5px; }
+    .operacion-btn .icon { width: 16px; height: 16px; }
+    .operacion-btn.eligiendo .icon { animation: spinMoon 0.9s linear infinite; }
+    .operacion-resultado {
+      min-height: 1.25em;
+      color: var(--gold);
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    @keyframes spinMoon { to { transform: rotate(-360deg); } }
+
+    /* ---------- Revelado al hacer scroll ---------- */
+    .revelar { opacity: 0; transform: translateY(18px); }
+    .revelar.revelado {
+      opacity: 1;
+      transform: translateY(0);
+      animation: revealUp 0.55s var(--ease-out) backwards;
+      animation-delay: var(--reveal-delay, 0ms);
+    }
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---------- Temporadas: pósters con vida ---------- */
+    .season-card {
+      perspective: 900px;
+      transform: translateY(0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform 0.26s var(--ease-out), border-color 0.22s ease, box-shadow 0.22s ease;
+      will-change: transform;
+    }
+    .season-card img { transition: transform 0.65s var(--ease-out), filter 0.4s ease; }
+    .season-card:hover img { transform: scale(1.07); filter: saturate(1.08); }
+    .season-card::before {
+      content: "";
+      position: absolute;
+      top: -25%;
+      bottom: -25%;
+      left: -75%;
+      width: 42%;
+      z-index: 1;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      transform: translateX(-80%) skewX(-18deg);
+      transition: transform 0.75s var(--ease-out);
+      pointer-events: none;
+    }
+    .season-card:hover::before,
+    .season-card:focus-visible::before { transform: translateX(430%) skewX(-18deg); }
+    .season-info { z-index: 2; gap: 1px; padding: 13px; }
+    .season-num {
+      position: absolute;
+      z-index: 2;
+      top: 10px;
+      right: 10px;
+      min-width: 30px;
+      padding: 2px 8px 3px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 239, 230, 0.18);
+      background: rgba(10, 9, 16, 0.55);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      color: var(--ink);
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      line-height: 1.1;
+      text-align: center;
+      transition: color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+    }
+    .season-name {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: 1.32rem;
+      line-height: 1.05;
+      letter-spacing: -0.005em;
+    }
+    .season-tag {
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.35;
+      text-wrap: pretty;
+    }
+    .season-meta { margin-top: 2px; }
+    .season-card.activo {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(230, 194, 122, 0.35), 0 18px 42px rgba(215, 35, 76, 0.22);
+    }
+    .season-card.activo .season-num { color: var(--bg); background: var(--gold); border-color: var(--gold); }
+
+    /* ---------- Capítulos: miniaturas, visto y filtros animados ---------- */
+    .btn-cap { transform: translateY(0); }
+    .btn-cap:active { transform: translateY(0) scale(0.985); }
+    .cap-media {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 70% 24%, rgba(230, 194, 122, 0.16), transparent 46%),
+        linear-gradient(135deg, #2c1c33, #171220 56%, #3d1426);
+    }
+    .cap-media .cap-thumb {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      object-fit: cover;
+      display: block;
+      background: transparent;
+      transition: transform 0.6s var(--ease-out), filter 0.35s ease;
+    }
+    .btn-cap:hover .cap-thumb { transform: scale(1.07); filter: saturate(1.06); }
+    .cap-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(10, 9, 16, 0) 42%, rgba(10, 9, 16, 0.68) 100%);
+      opacity: 0.85;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .btn-cap:hover .cap-media::after { opacity: 0.5; }
+    .cap-play {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 2;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(246, 239, 230, 0.38);
+      background: rgba(10, 9, 16, 0.68);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      opacity: 0;
+      transform: translateY(5px) scale(0.92);
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-out), background-color 0.22s ease, border-color 0.22s ease;
+      pointer-events: none;
+    }
+    .cap-play .icon { width: 15px; height: 15px; margin-left: 2px; }
+    .cap-visto-flag {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(66, 214, 164, 0.55);
+      background: rgba(8, 28, 24, 0.82);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      color: #b9f5e1;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      opacity: 0;
+      transform: translateY(-5px) scale(0.94);
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+      pointer-events: none;
+    }
+    .cap-visto-flag .icon { width: 11px; height: 11px; }
+    .btn-cap.visto .cap-visto-flag { opacity: 1; transform: translateY(0) scale(1); }
+    .btn-cap:hover .cap-play,
+    .btn-cap:focus-visible .cap-play { opacity: 1; transform: translateY(0) scale(1); }
+    .btn-cap.activo .cap-play {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      background: var(--crimson);
+      border-color: var(--crimson);
+      animation: playGlow 2.2s ease-in-out infinite;
+    }
+    @keyframes playGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(215, 35, 76, 0.42); }
+      50% { box-shadow: 0 0 0 7px rgba(215, 35, 76, 0); }
+    }
+    .btn-cap { transition: border-color 0.2s ease, transform 0.22s var(--ease-out), box-shadow 0.22s ease; }
+    .btn-cap .cap-title { transition: color 0.2s ease; }
+    .btn-cap.activo {
+      border-color: var(--crimson);
+      box-shadow: 0 0 0 2px rgba(215, 35, 76, 0.34), 0 16px 36px rgba(215, 35, 76, 0.14);
+    }
+    .btn-cap.activo .cap-badge {
+      display: inline-flex;
+      align-items: center;
+      color: #ffc0cc;
+    }
+    .btn-cap.activo .cap-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: var(--crimson);
+      animation: livePulse 1.8s ease-out infinite;
+    }
+    @keyframes livePulse {
+      0% { box-shadow: 0 0 0 0 rgba(215, 35, 76, 0.55); }
+      70%, 100% { box-shadow: 0 0 0 7px rgba(215, 35, 76, 0); }
+    }
+    .btn-visto.activo .icon { animation: checkPop 0.3s var(--ease-out); }
+    @keyframes checkPop {
+      0% { transform: scale(0.5); }
+      65% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, var(--gold), #f3d9a4 48%, var(--crimson));
+      box-shadow: 0 0 14px rgba(230, 194, 122, 0.3);
+      transition: width 0.45s var(--ease-out);
+    }
+    .caps-grid.filtro-anim .cap-item {
+      animation: capIn 0.38s var(--ease-out) backwards;
+      animation-delay: calc(var(--stagger, 0) * 26ms);
+    }
+    @keyframes capIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.975); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .cap-item.elegido .btn-cap { animation: elegidoPulso 1.5s var(--ease-out); }
+    @keyframes elegidoPulso {
+      0% { box-shadow: 0 0 0 0 rgba(230, 194, 122, 0.62); }
+      45% { box-shadow: 0 0 0 6px rgba(230, 194, 122, 0.16), 0 0 34px rgba(230, 194, 122, 0.34); }
+      100% { box-shadow: 0 0 0 0 rgba(230, 194, 122, 0); }
+    }
+
+    /* ---------- Películas y manga ---------- */
+    .media-cover { position: relative; background: linear-gradient(150deg, #2c1c33, #171220 60%, #3a1424); }
+    .media-cover img { transition: transform 0.55s var(--ease-out), filter 0.35s ease; }
+    .media-card:hover .media-cover img { transform: scale(1.07); filter: saturate(1.06); }
+    .media-card { position: relative; overflow: hidden; }
+    .media-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold), var(--crimson));
+      opacity: 0;
+      transform: scaleY(0.4);
+      transition: opacity 0.25s ease, transform 0.3s var(--ease-out);
+      pointer-events: none;
+    }
+    .media-card:hover::before,
+    .media-card.activo::before { opacity: 1; transform: scaleY(1); }
+    .media-body .tag { letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.64rem; }
+    .cover-generic {
+      background:
+        radial-gradient(circle at 76% 16%, rgba(255, 255, 255, 0.2), transparent 34%),
+        linear-gradient(150deg, var(--crimson), #7e1735 58%, #2e1220);
+      box-shadow: inset 0 0 0 1px rgba(246, 239, 230, 0.16), inset 0 0 28px rgba(0, 0, 0, 0.25);
+      transition: transform 0.55s var(--ease-out);
+    }
+    .media-card:hover .cover-generic { transform: scale(1.04) rotate(-1deg); }
+
+    /* ---------- Fanbook ---------- */
+    .fanbook-ficha {
+      position: relative;
+      overflow: hidden;
+      border-color: rgba(230, 194, 122, 0.22);
+      background:
+        radial-gradient(520px 260px at 100% 0%, rgba(215, 35, 76, 0.16), transparent 66%),
+        radial-gradient(360px 240px at 0% 100%, rgba(230, 194, 122, 0.1), transparent 70%),
+        var(--surface);
+    }
+    .fanbook-ficha::before {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -70px;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 1px solid rgba(230, 194, 122, 0.22);
+      box-shadow: 0 0 0 22px rgba(230, 194, 122, 0.04), 0 0 0 48px rgba(230, 194, 122, 0.025);
+      pointer-events: none;
+    }
+    .fanbook-portada {
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+      transition: transform 0.5s var(--ease-out), box-shadow 0.4s ease;
+    }
+    .fanbook-ficha:hover .fanbook-portada {
+      transform: rotate(-2.2deg) translateY(-4px) scale(1.02);
+      box-shadow: 0 22px 38px rgba(0, 0, 0, 0.5);
+    }
+    .fanbook-info { position: relative; z-index: 1; }
+    .fanbook-info .kicker { margin-bottom: 7px; }
+    .fanbook-info h2 em { font-style: italic; font-weight: 400; color: var(--gold); }
+
+    /* ---------- Personajes: acentos y frases de guerra ---------- */
+    .personaje {
+      position: relative;
+      --acc: var(--gold);
+      transition: transform 0.28s var(--ease-out), border-color 0.25s ease, box-shadow 0.28s ease;
+    }
+    .personaje.p-kaguya { --acc: #ff7a95; }
+    .personaje.p-shirogane { --acc: #f0cd8a; }
+    .personaje.p-chika { --acc: #ffa3c7; }
+    .personaje.p-ishigami { --acc: #b1a2ff; }
+    .personaje.p-iino { --acc: #ff9b7b; }
+    .personaje.p-hayasaka { --acc: #6fdcd4; }
+    .personaje::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      z-index: 2;
+      background: linear-gradient(90deg, var(--acc), transparent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.38s var(--ease-out);
+      pointer-events: none;
+    }
+    .personaje:hover::after { transform: scaleX(1); }
+    .personaje img {
+      transition: transform 0.6s var(--ease-out), filter 0.4s ease;
+      filter: saturate(0.92) brightness(0.94);
+    }
+    .personaje:hover img { transform: scale(1.045); filter: saturate(1.05) brightness(1); }
+    .personaje-num {
+      position: absolute;
+      z-index: 1;
+      top: 10px;
+      left: 10px;
+      padding: 1px 8px 2px;
+      border-radius: 999px;
+      border: 1px solid rgba(246, 239, 230, 0.18);
+      background: rgba(10, 9, 16, 0.6);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      color: var(--acc);
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+    .personaje .nombre { transition: color 0.22s ease; }
+    .personaje:hover .nombre { color: var(--acc); }
+    .personaje .frase {
+      margin-top: 4px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: 1.08rem;
+      line-height: 1.25;
+      color: var(--acc);
+      text-wrap: pretty;
+    }
+    .personaje .rol { margin-top: 7px; }
+
+    /* ---------- Extras y reglas del juego ---------- */
+    .panel-extra.activo { animation: panelIn 0.3s var(--ease-out); }
+    @keyframes panelIn {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tarjeta-extra {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.22s ease, background-color 0.22s ease, transform 0.25s var(--ease-out);
+    }
+    .tarjeta-extra:hover {
+      border-color: rgba(230, 194, 122, 0.34);
+      background: var(--surface-2);
+      transform: translateY(-3px);
+    }
+    .extra-icon {
+      width: 38px;
+      height: 38px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(230, 194, 122, 0.32);
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+    .extra-icon .icon { width: 17px; height: 17px; }
+    .tarjeta-extra .titulo { margin-bottom: 4px; }
+    .tarjeta-regla {
+      position: relative;
+      overflow: hidden;
+      padding-left: 18px;
+      background:
+        radial-gradient(260px 160px at 100% 0%, rgba(215, 35, 76, 0.14), transparent 70%),
+        var(--surface);
+    }
+    .tarjeta-regla::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold), var(--crimson));
+    }
+    .regla-num {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--gold);
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    /* ---------- Pie con cierre temático ---------- */
+    .site-footer {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(19, 17, 26, 0) 0%, rgba(19, 17, 26, 0.72) 100%);
+    }
+    .site-footer::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.45;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='%23e6c27a' stroke-opacity='.14'%3E%3Ccircle cx='28' cy='28' r='26'/%3E%3Ccircle cx='28' cy='28' r='18'/%3E%3Ccircle cx='0' cy='14' r='26'/%3E%3Ccircle cx='56' cy='14' r='26'/%3E%3C/g%3E%3C/svg%3E");
+      -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
+      mask-image: linear-gradient(180deg, #000, transparent 85%);
+    }
+    .footer-quote {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 26px 0 20px;
+      text-align: center;
+    }
+    .footer-moon { width: 24px; height: 24px; color: var(--gold); flex: none; opacity: 0.9; }
+    .footer-quote p {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .footer-quote span {
+      width: 100%;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .footer-inner { position: relative; z-index: 1; }
+
+    /* ---------- Diálogos y avisos con entrada animada ---------- */
+    .sala-overlay:not([hidden]) { animation: overlayIn 0.22s ease both; }
+    .sala-overlay:not([hidden]) .sala-modal { animation: modalIn 0.3s var(--ease-out) both; }
+    .fanbook-overlay:not([hidden]) { animation: overlayIn 0.22s ease both; }
+    .fanbook-vista img.entra { animation: paginaIn 0.28s var(--ease-out); }
+    @keyframes overlayIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes paginaIn {
+      from { opacity: 0.35; transform: translateY(5px) scale(0.995); }
+      to { opacity: 1; transform: none; }
+    }
+    .pwa-toast {
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      background: rgba(26, 23, 36, 0.94);
+      animation: pwaToast 0.3s var(--ease-out);
+    }
+    .boot-card { animation: bootIn 0.45s var(--ease-out) both; }
+    @keyframes bootIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.975); }
+      to { opacity: 1; transform: none; }
+    }
+
     /* ---------- Hover (solo puntero fino) ---------- */
     @media (hover: hover) and (pointer: fine) {
       .btn-primary:hover:not(:disabled) { background: var(--crimson-hover); border-color: var(--crimson-hover); }
+      .btn-primary:hover:not(:disabled)::after { transform: translateX(460%) skewX(-18deg); }
+      .btn-primary:hover:not(:disabled) .icon { transform: translateX(1px) scale(1.06); }
       .btn-soft:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-strong); }
       .btn-ghost:hover:not(:disabled) { border-color: var(--gold); color: var(--ink); }
       .btn-outline:hover:not(:disabled) { background: rgba(10, 9, 16, 0.8); border-color: var(--ink); }
       .btn-danger-ghost:hover:not(:disabled) { background: rgba(255, 107, 129, 0.12); border-color: var(--danger); color: #fff; }
       .site-nav a:hover { color: var(--ink); background: var(--surface-2); }
-      .season-card:hover { transform: translateY(-3px); border-color: var(--line-strong); box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42); }
+      .icon-btn:hover { color: var(--ink); border-color: var(--gold); background: rgba(230, 194, 122, 0.08); }
+      .voz-dot:hover::before { background: var(--ink-2); }
+      .season-card:hover { transform: translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); border-color: rgba(230, 194, 122, 0.42); box-shadow: 0 22px 46px rgba(0, 0, 0, 0.5); }
       .filter-chip:hover:not(.activo) { border-color: var(--gold); color: var(--ink); }
-      .btn-cap:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34); }
+      .btn-cap:hover:not(.activo) { transform: translateY(-4px); border-color: rgba(230, 194, 122, 0.36); box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45); }
+      .btn-cap.activo:hover { transform: translateY(-2px); }
       .btn-visto:hover { border-color: var(--jade); color: var(--ink); }
-      .media-card:hover { border-color: var(--line-strong); background: var(--surface-2); transform: translateY(-2px); }
+      .media-card:hover { border-color: var(--line-strong); background: var(--surface-2); transform: translateY(-3px); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.34); }
       .media-card:hover .ver, .tarjeta-pelicula.activo .ver { background: var(--crimson); border-color: var(--crimson); color: #fff; }
       .tab-btn:hover:not(.activo) { color: var(--ink); background: var(--surface-2); }
       .footer-links a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+      .personaje:hover { transform: translateY(-4px); border-color: var(--line-strong); box-shadow: 0 20px 42px rgba(0, 0, 0, 0.4); }
+    }
+    @media (hover: none) {
+      .cap-play { opacity: 0.92; transform: none; width: 30px; height: 30px; right: 8px; bottom: 8px; }
+      .cap-play .icon { width: 13px; height: 13px; }
     }
 
     /* ---------- Responsive ---------- */
@@ -1384,10 +2312,12 @@
         scroll-snap-type: x proximity;
         -webkit-overflow-scrolling: touch;
       }
-      .season-card { flex: 0 0 clamp(148px, 40vw, 190px); scroll-snap-align: start; }
+      .season-card { flex: 0 0 clamp(156px, 42vw, 196px); scroll-snap-align: start; }
       .hero { min-height: 430px; }
       .hero-inner { grid-template-columns: minmax(0, 1fr); padding: clamp(20px, 5vw, 34px); }
       .hero-poster { display: none; }
+      .hero-moon { width: 220px; height: 220px; top: -30px; right: -46px; opacity: 0.42; }
+      .petal:nth-child(n+6) { display: none; }
       .hero-art::after {
         background:
           linear-gradient(180deg, rgba(10, 9, 16, 0.22) 0%, rgba(10, 9, 16, 0.58) 42%, rgba(10, 9, 16, 0.96) 100%);
@@ -1395,10 +2325,22 @@
       .hero-art img { object-position: 52% 32%; }
       .hero h1 { font-size: clamp(3rem, 14vw, 4.6rem); }
       .hero-lead { font-size: 0.95rem; }
+      .war-room-inner { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px 16px; }
+      .voces-track { min-height: 108px; }
+      .voz { gap: 12px; }
+      .voz-avatar { width: 54px; height: 54px; }
+      .voz blockquote { font-size: 1.32rem; }
+      .operacion {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+        padding-top: 16px;
+      }
+      .operacion-moon { top: -30px; right: -14px; width: 104px; height: 104px; }
     }
     @media (max-width: 640px) {
       .header-inner { gap: 10px; }
-      .brand-mark { width: 38px; height: 38px; font-size: 1.15rem; }
+      .brand-mark { width: 38px; height: 38px; }
       .brand-name { font-size: 1.28rem; }
       .brand-sub { display: none; }
       .pwa-profile { width: 100%; }
@@ -1410,7 +2352,15 @@
       .personajes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .personaje .ficha { padding: 11px 12px 13px; }
       .personaje .nombre { font-size: 0.875rem; }
+      .personaje .frase { font-size: 0.98rem; }
       .personaje .rol { font-size: 0.78rem; }
+      .season-name { font-size: 1.18rem; }
+      .season-info { padding: 11px; }
+      .season-tag { font-size: 0.68rem; }
+      .section-head .kicker { font-size: 0.64rem; }
+      .hero-cry { font-size: 1.08rem; }
+      .war-room { border-radius: 18px; }
+      .footer-quote { padding: 22px 0 16px; }
       .barra-controles { align-items: stretch; }
       .now-info { flex-basis: 100%; }
       .acciones-cap { width: 100%; }
@@ -1421,8 +2371,8 @@
       .fanbook-portada { width: 112px; }
       .sala-form input { font-size: 1rem; }
       .sala-modal input, .sala-modal select { font-size: 1rem; }
-      .tabs { width: 100%; }
-      .tab-btn { flex: 1; padding: 0 10px; }
+      .tabs { width: 100%; border-radius: 16px; }
+      .tab-btn { flex: 1 1 auto; padding: 0 10px; }
       .sala-fila { flex-wrap: wrap; }
       .sala-fila > label { flex: 1 1 100%; }
       .sala-fila > .btn { flex: 1 1 100%; }
@@ -1433,6 +2383,10 @@
       .btn-lg { padding: 0 16px; }
       .sala-fila { flex-direction: column; align-items: stretch; }
       .media-cover, .cover-generic { flex-basis: 78px; width: 78px; }
+      .operacion-btn { width: 100%; }
+      .voz-avatar { width: 46px; height: 46px; }
+      .voz blockquote { font-size: 1.22rem; }
+      .voces-track { min-height: 114px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -1442,7 +2396,15 @@
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
       }
-      .season-card:hover, .btn-cap:hover, .media-card:hover { transform: none; }
+      .js .hero-copy > *,
+      .js .hero-poster,
+      .revelar { opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important; }
+      .js .hero-poster, .hero-poster { transform: rotate(2deg) !important; }
+      .petal { display: none; }
+      .hero-art, .season-card, .btn-primary::after { transform: none !important; }
+      .btn-primary::after { display: none; }
+      .moon-orbit, .moon-crescent, .moon-star, .hero-art img, .boot-mark { animation: none !important; }
+      .season-card:hover, .btn-cap:hover, .media-card:hover, .tarjeta-extra:hover, .personaje:hover { transform: none !important; }
     }
   </style>
 </head>
@@ -1463,13 +2425,26 @@
     <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></symbol>
     <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></symbol>
     <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-crest" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="23" fill="#d7234c"/>
+      <circle cx="24" cy="24" r="20.4" fill="none" stroke="#e6c27a" stroke-width="1.3"/>
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" transform="translate(5.6 5.2) scale(1.52)" fill="#fff4e2"/>
+      <path d="M32.2 27.3c1.2-2.4 5-1.4 5 1.4 0 2.5-5 5.4-5 5.4s-5-2.9-5-5.4c0-2.8 3.8-3.8 5-1.4z" fill="#e6c27a"/>
+      <circle cx="18" cy="14.4" r=".9" fill="#fff4e2"/>
+      <circle cx="36" cy="15.4" r=".7" fill="#e6c27a"/>
+    </symbol>
   </svg>
 
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
   <div id="bootOverlay" class="boot-overlay" role="status" aria-live="polite">
     <div class="boot-card">
-      <div class="boot-mark" aria-hidden="true">LW</div>
+      <svg class="boot-mark" aria-hidden="true" focusable="false"><use href="#i-crest"></use></svg>
+      <div class="boot-kicker">El amor es guerra</div>
       <div class="boot-title">Love is War</div>
       <div id="bootText" class="boot-text">Buscando el servidor actual en Config.json…</div>
       <div class="boot-loader" aria-hidden="true"><span></span></div>
@@ -1480,7 +2455,7 @@
   <header id="top" class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="Love is War, ir al inicio">
-        <span class="brand-mark" aria-hidden="true">LW</span>
+        <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#i-crest"></use></svg>
         <span class="brand-copy">
           <span class="brand-name">Love is War</span>
           <span class="brand-sub">Kaguya-sama</span>
@@ -1516,9 +2491,27 @@
       <div class="hero-art" aria-hidden="true">
         <img src="img/hero.webp" width="1800" height="380" alt="" fetchpriority="high" decoding="async" />
       </div>
+      <svg class="hero-moon" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
+        <circle cx="110" cy="110" r="104" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="1" stroke-dasharray="1 8"/>
+        <g class="moon-orbit">
+          <circle cx="110" cy="110" r="86" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="1"/>
+          <circle cx="110" cy="24" r="4" fill="currentColor"/>
+        </g>
+        <path class="moon-crescent" d="M143 57a60 60 0 1 0 22 101 48 48 0 1 1-22-101z" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.2" stroke-opacity=".7"/>
+        <g fill="currentColor">
+          <path class="moon-star" d="M62 70l2.4 7.6L72 80l-7.6 2.4L62 90l-2.4-7.6L52 80l7.6-2.4z" opacity=".7"/>
+          <circle class="moon-star s2" cx="174" cy="86" r="2.2" opacity=".6"/>
+          <circle class="moon-star s3" cx="66" cy="152" r="1.7" opacity=".5"/>
+        </g>
+      </svg>
+      <div class="hero-petals" aria-hidden="true">
+        <i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i>
+        <i class="petal"></i><i class="petal"></i><i class="petal"></i><i class="petal"></i>
+      </div>
       <div class="hero-inner">
         <div class="hero-copy">
-          <h1 id="hero-title"><span>Kaguya-sama</span>Love is War</h1>
+          <h1 id="hero-title"><span>Kaguya-sama</span>Love <em>is</em> War</h1>
+          <p class="hero-cry">El amor es guerra.</p>
           <p class="hero-lead">Kaguya y Shirogane se desafían cada día para no ser los primeros en confesarse. Mira la serie completa, las películas live action y lee el manga desde la misma app.</p>
           <div class="hero-meta" aria-label="Contenido disponible">
             <span class="pill">3 temporadas</span>
@@ -1541,11 +2534,56 @@
       </div>
     </section>
 
+    <section class="war-room" aria-label="Sala de estrategia del consejo estudiantil">
+      <div class="war-room-inner">
+        <div class="voces">
+          <div class="voces-head">
+            <span class="kicker">Voces del consejo</span>
+            <div class="voces-ctrl" role="group" aria-label="Controles de frases">
+              <button id="vocesPausa" class="icon-btn" type="button" aria-label="Pausar rotación de frases" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use href="#i-pause"></use></svg>
+              </button>
+              <button id="vocesPrev" class="icon-btn" type="button" aria-label="Frase anterior">
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+              </button>
+              <button id="vocesNext" class="icon-btn" type="button" aria-label="Frase siguiente">
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div id="vocesTrack" class="voces-track">
+            <figure class="voz activa">
+              <img class="voz-avatar" src="img/ch-kaguya.webp" width="230" height="346" alt="" loading="lazy" decoding="async" />
+              <figcaption>
+                <blockquote>«Qué adorable.»</blockquote>
+                <span class="voz-autor"><strong>Kaguya Shinomiya</strong> · Heredera Shinomiya</span>
+              </figcaption>
+            </figure>
+          </div>
+          <div id="vocesDots" class="voces-dots" role="group" aria-label="Elegir frase"></div>
+        </div>
+        <div class="operacion">
+          <svg class="operacion-moon" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 7"/>
+            <path d="M78 28a38 38 0 1 0 14 64 30 30 0 1 1-14-64z" fill="currentColor" fill-opacity=".35" stroke="currentColor" stroke-width="1"/>
+          </svg>
+          <span class="kicker">Operación Kaguya</span>
+          <p class="operacion-title">¿Sin plan esta noche?</p>
+          <p class="operacion-text">Deja que el consejo elija tu próximo capítulo.</p>
+          <button id="btnOperacion" class="btn btn-primary operacion-btn" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg>
+            <span id="btnOperacionLabel">Que decida Kaguya</span>
+          </button>
+          <span id="operacionResultado" class="operacion-resultado" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
     <section id="reproductor" class="watch-section" aria-label="Reproductor y momentos del capítulo">
       <div class="watch-grid">
         <div class="watch-main">
           <section class="reproductor-box" aria-label="Video">
-            <video id="videoPlayer" controls playsinline preload="metadata" aria-label="Reproductor de video"></video>
+            <video id="videoPlayer" controls playsinline preload="metadata" poster="img/player-poster.webp" aria-label="Reproductor de video"></video>
             <div class="barra-controles">
               <div class="now-info">
                 <span class="now-label">Ahora</span>
@@ -1617,36 +2655,45 @@
     <section id="temporadas" class="section" aria-labelledby="temporadas-title">
       <div class="section-head">
         <div>
-          <h2 id="temporadas-title">Temporadas y especiales</h2>
-          <p class="section-sub">Elige una temporada para filtrar los capítulos.</p>
+          <span class="kicker">Estrategia 01 · Frentes de batalla</span>
+          <h2 id="temporadas-title">Temporadas <em>y especiales</em></h2>
+          <p class="section-sub">Cuatro frentes de batalla. Elige uno para filtrar los capítulos.</p>
         </div>
       </div>
       <div class="season-rail" role="group" aria-label="Temporadas">
-        <button class="season-card" type="button" data-temporada="1" aria-pressed="false">
+        <button class="season-card" type="button" data-temporada="1" aria-pressed="false" data-tilt>
           <img src="img/poster-t1.webp" width="460" height="656" loading="lazy" decoding="async" alt="Póster de la temporada 1" />
+          <span class="season-num" aria-hidden="true">I</span>
           <span class="season-info">
             <span class="season-name">Temporada 1</span>
+            <span class="season-tag">El comienzo de la guerra</span>
             <span class="season-meta">12 episodios</span>
           </span>
         </button>
-        <button class="season-card" type="button" data-temporada="2" aria-pressed="false">
+        <button class="season-card" type="button" data-temporada="2" aria-pressed="false" data-tilt>
           <img src="img/poster-t2.webp" width="460" height="656" loading="lazy" decoding="async" alt="Póster de la temporada 2" />
+          <span class="season-num" aria-hidden="true">II</span>
           <span class="season-info">
             <span class="season-name">Temporada 2</span>
+            <span class="season-tag">Nuevos frentes abiertos</span>
             <span class="season-meta">12 episodios</span>
           </span>
         </button>
-        <button class="season-card" type="button" data-temporada="3" aria-pressed="false">
+        <button class="season-card" type="button" data-temporada="3" aria-pressed="false" data-tilt>
           <img src="img/poster-t3.webp" width="460" height="650" loading="lazy" decoding="async" alt="Póster de la temporada 3" />
+          <span class="season-num" aria-hidden="true">III</span>
           <span class="season-info">
             <span class="season-name">Temporada 3</span>
+            <span class="season-tag">La batalla final</span>
             <span class="season-meta">13 episodios</span>
           </span>
         </button>
-        <button class="season-card" type="button" data-temporada="4" aria-pressed="false">
+        <button class="season-card" type="button" data-temporada="4" aria-pressed="false" data-tilt>
           <img src="img/poster-esp.webp" width="460" height="662" loading="lazy" decoding="async" alt="Póster de los episodios especiales" />
+          <span class="season-num" aria-hidden="true">SP</span>
           <span class="season-info">
             <span class="season-name">Especiales</span>
+            <span class="season-tag">Treguas y asuntos pendientes</span>
             <span class="season-meta">4 episodios</span>
           </span>
         </button>
@@ -1656,8 +2703,9 @@
     <section id="capitulos" class="section" aria-labelledby="caps-title">
       <div class="section-head">
         <div>
-          <h2 id="caps-title">Capítulos</h2>
-          <p id="contadorCaps" class="section-sub">41 capítulos</p>
+          <span class="kicker">Estrategia 02 · Elige tu próxima batalla</span>
+          <h2 id="caps-title">Capítulos <em>en juego</em></h2>
+          <p class="section-sub"><span id="contadorCaps">41 capítulos</span> <span class="sub-sep" aria-hidden="true">·</span> Pulsa play o deja que Kaguya elija.</p>
         </div>
       </div>
 
@@ -1689,8 +2737,9 @@
       <span id="peliculas" hidden></span>
       <div class="section-head">
         <div>
-          <h2 id="cine-title">Películas live action</h2>
-          <p class="section-sub">Selecciona una película para verla en el reproductor.</p>
+          <span class="kicker">Estrategia 03 · Treguas en imagen real</span>
+          <h2 id="cine-title">Películas <em>live action</em></h2>
+          <p class="section-sub">Dos treguas en imagen real. Selecciona una para verla en el reproductor.</p>
         </div>
       </div>
       <div class="media-grid">
@@ -1722,7 +2771,8 @@
     <section id="manga" class="section" aria-labelledby="manga-title">
       <div class="section-head">
         <div>
-          <h2 id="manga-title">Lectores de manga</h2>
+          <span class="kicker">Estrategia 04 · La guerra en papel</span>
+          <h2 id="manga-title">Lectores <em>de manga</em></h2>
           <p class="section-sub">Se abren en una pestaña nueva con la URL actual del túnel.</p>
         </div>
         <a id="linkManga" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener">Abrir catálogo de manga</a>
@@ -1780,8 +2830,9 @@
       <div class="fanbook-ficha">
         <img class="fanbook-portada" src="img/fanbook-cover.webp" width="400" height="566" loading="lazy" decoding="async" alt="Portada del Fanbook de Miko e Ishigami oficial" />
         <div class="fanbook-info">
-          <h2 id="fanbook-title">Fanbook de Miko e Ishigami</h2>
-          <p>Novela oficial del último fanbook de Kaguya-sama: Ishigami Yuu quiere regalar. Incluye la portada, las páginas de la historia y una ilustración extra, con lector integrado y navegación por teclado.</p>
+          <span class="kicker">Estrategia 05 · Tregua oficial</span>
+          <h2 id="fanbook-title">Fanbook de <em>Miko e Ishigami</em></h2>
+          <p>Una tregua entre Miko e Ishigami. Novela oficial del último fanbook de Kaguya-sama: Ishigami Yuu quiere regalar. Incluye la portada, las páginas de la historia y una ilustración extra, con lector integrado y navegación por teclado.</p>
           <button id="btnLeerFanbook" class="btn btn-primary" type="button">
             <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
             <span>Leer fanbook</span>
@@ -1793,51 +2844,64 @@
     <section id="personajes" class="section" aria-labelledby="personajes-title">
       <div class="section-head">
         <div>
-          <h2 id="personajes-title">Sinopsis y personajes</h2>
-          <p class="section-sub">El consejo estudiantil de la academia Shuchiin.</p>
+          <span class="kicker">Estrategia 06 · Academia Shuchiin</span>
+          <h2 id="personajes-title">Personajes <em>del consejo</em></h2>
+          <p class="section-sub">Seis piezas clave en la guerra del amor.</p>
         </div>
       </div>
       <p id="sinopsis" class="synopsis">Kaguya Shinomiya, heredera de una familia rica y orgullosa, y Miyuki Shirogane, presidente del consejo estudiantil, compiten para ser los primeros en confesar sus sentimientos. Cada uno intenta conquistar al otro mediante estrategias y juegos mentales, mientras ambos se esconden tras su orgullo.</p>
       <div class="personajes">
-        <article class="personaje">
+        <article class="personaje p-kaguya">
           <img src="img/ch-kaguya.webp" width="230" height="346" loading="lazy" decoding="async" alt="Kaguya Shinomiya" />
+          <span class="personaje-num" aria-hidden="true">01</span>
           <div class="ficha">
             <div class="nombre">Kaguya Shinomiya</div>
+            <div class="frase">«Qué adorable.»</div>
             <div class="rol">Heredera de la familia Shinomiya. Orgullosa y brillante; quiere confesar primero, pero lo esconde tras un plan.</div>
           </div>
         </article>
-        <article class="personaje">
+        <article class="personaje p-shirogane">
           <img src="img/ch-shirogane.webp" width="230" height="358" loading="lazy" decoding="async" alt="Miyuki Shirogane" />
+          <span class="personaje-num" aria-hidden="true">02</span>
           <div class="ficha">
             <div class="nombre">Miyuki Shirogane</div>
+            <div class="frase">«Miyuki Shirogane quiere mirar la luna.»</div>
             <div class="rol">Presidente del consejo estudiantil. Responsable y competitivo; también quiere ser el primero en confesar.</div>
           </div>
         </article>
-        <article class="personaje">
+        <article class="personaje p-chika">
           <img src="img/ch-chika.webp" width="230" height="346" loading="lazy" decoding="async" alt="Chika Fujiwara" />
+          <span class="personaje-num" aria-hidden="true">03</span>
           <div class="ficha">
             <div class="nombre">Chika Fujiwara</div>
+            <div class="frase">«¡Chikatto Chika Chika!»</div>
             <div class="rol">La alegre e impulsiva hija del secretario general. Mejor amiga de Kaguya y motor de las bromas del grupo.</div>
           </div>
         </article>
-        <article class="personaje">
+        <article class="personaje p-ishigami">
           <img src="img/ch-ishigami.webp" width="230" height="346" loading="lazy" decoding="async" alt="Yu Ishigami" />
+          <span class="personaje-num" aria-hidden="true">04</span>
           <div class="ficha">
             <div class="nombre">Yu Ishigami</div>
+            <div class="frase">«Quiero morir.»</div>
             <div class="rol">El tesorero del consejo. Tiene mala fama y le cuesta encajar, pero es leal y una gran fuente de humor.</div>
           </div>
         </article>
-        <article class="personaje">
+        <article class="personaje p-iino">
           <img src="img/ch-iino.webp" width="230" height="346" loading="lazy" decoding="async" alt="Miko Iino" />
+          <span class="personaje-num" aria-hidden="true">05</span>
           <div class="ficha">
             <div class="nombre">Miko Iino</div>
+            <div class="frase">«Miko Iino no puede amar.»</div>
             <div class="rol">Responsable de disciplina. Estricta y justa, choca a menudo con Ishigami aunque comparten más de lo que creen.</div>
           </div>
         </article>
-        <article class="personaje">
+        <article class="personaje p-hayasaka">
           <img src="img/ch-hayasaka.webp" width="230" height="346" loading="lazy" decoding="async" alt="Ai Hayasaka" />
+          <span class="personaje-num" aria-hidden="true">06</span>
           <div class="ficha">
             <div class="nombre">Ai Hayasaka</div>
+            <div class="frase">«Ai Hayasaka quiere conquistarlo.»</div>
             <div class="rol">Asistente personal de Kaguya. Fría, eficiente y leal; se infiltra en la vida escolar para ayudarla con sus planes.</div>
           </div>
         </article>
@@ -1847,39 +2911,75 @@
     <section id="extras" class="section" aria-labelledby="extras-title">
       <div class="section-head">
         <div>
-          <h2 id="extras-title">Extras</h2>
-          <p class="section-sub">Momentos clave y música de la serie.</p>
+          <span class="kicker">Estrategia 07 · Después de clases</span>
+          <h2 id="extras-title">Extras <em>del consejo</em></h2>
+          <p class="section-sub">Momentos clave, música y reglas no escritas de la guerra.</p>
         </div>
       </div>
       <div class="tabs" role="tablist" aria-label="Extras">
         <button class="tab-btn activo" type="button" data-tab="momentos" role="tab" aria-selected="true">Momentos clave</button>
         <button class="tab-btn" type="button" data-tab="musica" role="tab" aria-selected="false">Música (OP/ED)</button>
+        <button class="tab-btn" type="button" data-tab="reglas" role="tab" aria-selected="false">Reglas del juego</button>
       </div>
       <div id="panel-momentos" class="panel-extra activo" role="tabpanel">
         <div class="tarjetas">
-          <div class="tarjeta">
-            <div class="titulo">El dilema de Kaguya</div>
-            <div class="desc">El clásico juego de estrategia para que los dos se den el brazo a torcer.</div>
+          <div class="tarjeta tarjeta-extra">
+            <span class="extra-icon" aria-hidden="true"><svg class="icon"><use href="#i-moon"></use></svg></span>
+            <div>
+              <div class="titulo">El dilema de Kaguya</div>
+              <div class="desc">El clásico juego de estrategia para que los dos se den el brazo a torcer.</div>
+            </div>
           </div>
-          <div class="tarjeta">
-            <div class="titulo">El Día de San Valentín</div>
-            <div class="desc">Chika y el entorno alimentan la rivalidad con varias sorpresas.</div>
+          <div class="tarjeta tarjeta-extra">
+            <span class="extra-icon" aria-hidden="true"><svg class="icon"><use href="#i-heart"></use></svg></span>
+            <div>
+              <div class="titulo">El Día de San Valentín</div>
+              <div class="desc">Chika y el entorno alimentan la rivalidad con varias sorpresas.</div>
+            </div>
           </div>
-          <div class="tarjeta">
-            <div class="titulo">El consejo estudiantil</div>
-            <div class="desc">Escenas de cotidiano y comedia con el grupo del colegio.</div>
+          <div class="tarjeta tarjeta-extra">
+            <span class="extra-icon" aria-hidden="true"><svg class="icon"><use href="#i-users"></use></svg></span>
+            <div>
+              <div class="titulo">El consejo estudiantil</div>
+              <div class="desc">Escenas de cotidiano y comedia con el grupo del colegio.</div>
+            </div>
           </div>
         </div>
       </div>
       <div id="panel-musica" class="panel-extra" role="tabpanel">
         <div class="tarjetas">
-          <div class="tarjeta">
-            <div class="titulo">Apertura (OP) — Temporada 1</div>
-            <div class="desc">Tema de apertura de la temporada.</div>
+          <div class="tarjeta tarjeta-extra">
+            <span class="extra-icon" aria-hidden="true"><svg class="icon"><use href="#i-music"></use></svg></span>
+            <div>
+              <div class="titulo">Apertura (OP) — Temporada 1</div>
+              <div class="desc">Tema de apertura de la temporada.</div>
+            </div>
           </div>
-          <div class="tarjeta">
-            <div class="titulo">Final (ED) — Temporada 1</div>
-            <div class="desc">Tema de cierre de la temporada.</div>
+          <div class="tarjeta tarjeta-extra">
+            <span class="extra-icon" aria-hidden="true"><svg class="icon"><use href="#i-music"></use></svg></span>
+            <div>
+              <div class="titulo">Final (ED) — Temporada 1</div>
+              <div class="desc">Tema de cierre de la temporada.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="panel-reglas" class="panel-extra" role="tabpanel">
+        <div class="tarjetas">
+          <div class="tarjeta tarjeta-regla">
+            <span class="regla-num">Regla 01</span>
+            <div class="titulo">El primero en confesar pierde.</div>
+            <div class="desc">Kaguya y Shirogane lo tienen claro: mostrar los sentimientos es entregar la iniciativa.</div>
+          </div>
+          <div class="tarjeta tarjeta-regla">
+            <span class="regla-num">Regla 02</span>
+            <div class="titulo">Nunca parecer afectado.</div>
+            <div class="desc">Cada cita, regalo o favor se disfraza de estrategia, de casualidad o de simple cortesía.</div>
+          </div>
+          <div class="tarjeta tarjeta-regla">
+            <span class="regla-num">Regla 03</span>
+            <div class="titulo">El consejo siempre está mirando.</div>
+            <div class="desc">Chika, Ishigami, Miko y Hayasaka alimentan el caos, los rumores y alguna que otra tregua.</div>
           </div>
         </div>
       </div>
@@ -1894,9 +2994,14 @@
   </main>
 
   <footer class="site-footer">
+    <div class="wrap footer-quote">
+      <svg class="footer-moon" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg>
+      <p>«El amor es guerra.»</p>
+      <span>Que gane quien no se confiese primero.</span>
+    </div>
     <div class="wrap footer-inner">
       <div class="footer-brand">
-        <span class="brand-mark" aria-hidden="true">LW</span>
+        <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="#i-crest"></use></svg>
         <span>Love is War · Kaguya-sama</span>
       </div>
       <div class="footer-links">
@@ -1970,6 +3075,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </body>
 </html>
