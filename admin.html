@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0e14" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Love is War · Admin web</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --card: #161a24;
+      --card2: #121621;
+      --line: #252b3b;
+      --text: #f4f6fb;
+      --soft: #b9c3d8;
+      --muted: #7f8ba3;
+      --pink: #e85c8c;
+      --purple: #7c4dff;
+      --green: #37e08d;
+      --red: #ff5c7a;
+      --gold: #f5b942;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); }
+    body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 16px; padding-bottom: 48px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0; }
+    .brand h1 { font-size: 1.05rem; margin: 0; line-height: 1.15; }
+    .brand h1 span { color: var(--pink); }
+    .brand p { margin: 2px 0 0; font-size: .74rem; color: var(--muted); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+      border-radius: 999px; font-weight: 700; font-size: .76rem; background: #2a3144; color: #dbe3f5;
+    }
+    .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+    .chip.verde { background: #123326; color: #7ff0b5; }
+    .chip.verde::before { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .chip.rojo { background: #3a1b24; color: #ffb5c5; }
+    .chip.rojo::before { background: var(--red); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      background: #21283a; color: var(--text); border: 1px solid #303a52;
+      border-radius: 10px; padding: 8px 12px; font-size: .82rem; font-weight: 600;
+      cursor: pointer; text-decoration: none; min-height: 36px;
+    }
+    .btn:hover { border-color: var(--pink); }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .btn.primary { background: linear-gradient(135deg, var(--pink), var(--purple)); border-color: transparent; }
+    .server-line { color: var(--muted); font-size: .76rem; margin-bottom: 14px; overflow-wrap: anywhere; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 16px; margin-bottom: 14px;
+    }
+    .card h2 { font-size: .82rem; letter-spacing: .06em; color: var(--gold); margin: 0 0 4px; }
+    .card h3 { font-size: .78rem; letter-spacing: .05em; color: var(--soft); margin: 18px 0 8px; }
+    .muted { color: var(--muted); font-size: .78rem; line-height: 1.45; margin: 0 0 10px; }
+    .login { max-width: 520px; margin: 30px auto; }
+    .login h2 { color: var(--text); font-size: 1.05rem; letter-spacing: 0; margin-bottom: 8px; }
+    .login form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .login input {
+      flex: 1; min-width: 200px; background: #0f131c; border: 1px solid #2a3246; border-radius: 10px;
+      color: var(--text); padding: 10px 12px; font-size: .9rem; outline: none;
+    }
+    .login input:focus { border-color: var(--pink); }
+    .error { color: #ffb5c5; font-size: .82rem; margin: 8px 0 0; }
+    .hero-num { font-size: 1.35rem; font-weight: 800; margin-bottom: 4px; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 14px; }
+    .metric { background: var(--card2); border: 1px solid #222a3c; border-radius: 12px; padding: 10px 12px; }
+    .metric .k { color: var(--muted); font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+    .metric .v { margin-top: 3px; font-size: .95rem; font-weight: 700; overflow-wrap: anywhere; }
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      background: var(--card2); border: 1px solid #222a3c; border-radius: 12px;
+      padding: 10px 12px; font-size: .84rem; line-height: 1.45;
+    }
+    .row .titulo { font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+    .row .detalle { color: var(--soft); margin-top: 2px; overflow-wrap: anywhere; }
+    .row .meta { color: var(--muted); font-size: .74rem; margin-top: 4px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .68rem;
+      font-weight: 700; letter-spacing: .02em; vertical-align: middle; margin-left: 6px;
+      background: #2a3144; color: #dbe3f5;
+    }
+    .badge.anime { background: #3b1d33; color: #ffc0d6; }
+    .badge.manga { background: #2a1f4d; color: #d4c6ff; }
+    .badge.inicio { background: #17302a; color: #9fe8c8; }
+    .rooms { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 10px; }
+    .room {
+      background: var(--card2); border: 1px solid #222a3c; border-radius: 14px;
+      padding: 12px; font-size: .82rem; line-height: 1.5; min-width: 0;
+    }
+    .room-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .room-code { font-weight: 800; font-size: .98rem; letter-spacing: .08em; }
+    .room-sub { color: var(--muted); font-size: .74rem; margin-top: 2px; }
+    .room-line { color: var(--soft); overflow-wrap: anywhere; margin-top: 4px; }
+    .room-line strong { color: var(--text); }
+    .users { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid #222a3c; padding-top: 7px; }
+    .users li { color: var(--soft); font-size: .78rem; padding: 2px 0; overflow-wrap: anywhere; }
+    .empty { color: var(--muted); font-size: .82rem; padding: 8px 2px; }
+    form.aviso { display: flex; flex-direction: column; gap: 10px; }
+    form.aviso label { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: .76rem; }
+    form.aviso input, form.aviso textarea {
+      background: #0f131c; border: 1px solid #2a3246; border-radius: 10px; color: var(--text);
+      padding: 10px 12px; font-size: .88rem; outline: none; resize: vertical;
+    }
+    form.aviso input:focus, form.aviso textarea:focus { border-color: var(--pink); }
+    .aviso-texto { color: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+    footer { color: var(--muted); font-size: .74rem; text-align: center; margin-top: 18px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 520px) {
+      .wrap { padding: 12px; }
+      .card { padding: 13px; border-radius: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <img src="icons/icon-192.png" alt="" />
+        <div>
+          <h1>Love is War <span>Admin</span></h1>
+          <p>Panel privado · túnel dinámico</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="chip" class="chip">Iniciando…</span>
+        <a class="btn" href="./">Abrir app</a>
+        <button id="btnRefresh" class="btn" type="button" hidden>Actualizar</button>
+        <button id="btnLogout" class="btn" type="button" hidden>Salir</button>
+      </div>
+    </header>
+    <div id="serverInfo" class="server-line">Leyendo Config.json…</div>
+
+    <section id="loginCard" class="card login">
+      <h2>Clave de administrador</h2>
+      <p class="muted">La clave se pide aquí y solo se guarda en esta pestaña. No está incluida en la web pública.</p>
+      <form id="loginForm" autocomplete="off">
+        <input id="clave" type="password" maxlength="200" placeholder="Clave de administrador" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+        <button class="btn primary" type="submit">Entrar</button>
+      </form>
+      <p id="loginError" class="error" hidden></p>
+    </section>
+
+    <main id="panel" hidden>
+      <section class="card">
+        <div id="estadoPrincipal" class="hero-num">Conectados ahora: -</div>
+        <div id="estadoDetalle" class="muted">Aún no se pudo obtener el estado del servidor.</div>
+        <div id="metricas" class="metrics"></div>
+      </section>
+
+      <section class="card">
+        <h2>USUARIOS EN LA APP</h2>
+        <p class="muted">Qué está viendo o leyendo cada usuario ahora mismo, aunque no esté en una sala. Se actualiza cada 5 s.</p>
+        <div id="activos" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h2>SALAS</h2>
+        <p class="muted">Qué está viendo cada sala, quién está conectado y qué hace ahora.</p>
+        <div id="salas" class="rooms"></div>
+      </section>
+
+      <section class="card">
+        <h2>VIENDO AHORA</h2>
+        <p class="muted">Transmisiones de video activas: reproducciones en salas y visitas que están pidiendo video al servidor.</p>
+        <div id="viendo" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h2>ACTIVIDAD RECIENTE</h2>
+        <p class="muted">Últimos movimientos registrados en el servidor.</p>
+        <div id="eventos" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h2>ENVIAR AVISO</h2>
+        <p class="muted">El mensaje se mostrará como notificación en la app de los usuarios que consulten avisos.</p>
+        <form id="avisoForm" class="aviso">
+          <label>Título
+            <input id="avisoTitulo" maxlength="80" placeholder="Love is War" autocomplete="off" />
+          </label>
+          <label>Mensaje
+            <textarea id="avisoTexto" maxlength="600" rows="3" required placeholder="Escribe el aviso para todos"></textarea>
+          </label>
+          <button id="btnEnviarAviso" class="btn primary" type="submit">Enviar a todos</button>
+        </form>
+        <p id="avisoEstado" class="muted" style="margin-top:10px"></p>
+        <h3>ÚLTIMOS AVISOS</h3>
+        <div id="historial" class="list"></div>
+      </section>
+
+      <footer>Love is War · Admin web · La clave nunca se incluye en el código público.</footer>
+    </main>
+  </div>
+
+  <script>
+    'use strict';
+    const CONFIG_URLS = [
+      'https://raw.githubusercontent.com/mijailXD2/Mijail-server/main/Config.json',
+      'https://cdn.jsdelivr.net/gh/mijailXD2/Mijail-server@main/Config.json'
+    ];
+    const LS_SERVER = 'liwa_server_url';
+    const SS_KEY = 'liwa_admin_key';
+
+    const TITULOS_CAP = {
+      "1": "Te haré invitarme al cine",
+      "2": "Kaguya quiere intercambiar",
+      "3": "Miyuki aún no lo ha hecho",
+      "4": "Kaguya quiere ser amada",
+      "5": "Kaguya quiere manejarlo",
+      "6": "Miyuki no quiere leer",
+      "7": "Miyuki quiere trabajar",
+      "8": "Kaguya quiere que la llamen",
+      "9": "Kaguya quiere llevarlo",
+      "10": "Kaguya no lo perdonará",
+      "11": "Ai Hayasaka quiere empaparse",
+      "12": "No puedo escuchar los fuegos artificiales (Parte 2)",
+      "13": "Ai Hayasaka quiere frenarlos",
+      "14": "Kaguya quiere enterarse",
+      "15": "Miyuki Shirogane quiere mirar la luna",
+      "16": "Ai Hayasaka quiere conquistarlo",
+      "17": "Miyuki Shirogane quiere ser popular",
+      "18": "No quiero hacer sonreír a Miko Iino",
+      "19": "Kaguya quiere desvestirlo",
+      "20": "Miko Iino quiere contenerse",
+      "21": "Yu Ishigami cierra los ojos (Parte 2)",
+      "22": "Kei Shirogane no puede hablar",
+      "23": "Yu Ishigami cierra los ojos (Parte 3)",
+      "24": "El Consejo quiere tomarse una foto",
+      "25": "Miko Iino quiere ser consolada",
+      "26": "Miyuki Shirogane quiere mediar",
+      "27": "Nagisa Kashiwagi quiere matar",
+      "28": "La petición imposible de Kaguya: la concha de golondrina (Parte 1)",
+      "29": "Chika Fujiwara quiere marcar el ritmo",
+      "30": "El Consejo Estudiantil quiere avanzar",
+      "31": "Miko Iino no puede amar (Parte 1)",
+      "32": "Kei Shirogane quiere presumir",
+      "33": "Primavera de primer año",
+      "34": "Kozue Makihara quiere divertirse",
+      "35": "Miyuki Shirogane quiere que se le declare (Parte 4)",
+      "36": "Kaguya quiere confesarse (Parte 2)",
+      "37": "Doble confesión (Parte 2)",
+      "38": "Parte 1",
+      "39": "Parte 2",
+      "40": "Parte 3",
+      "41": "Parte 4",
+      "42": "Kaguya-sama: Love Is War (2019)",
+      "43": "Kaguya-sama Final: Love Is War (2021)"
+    };
+
+    let SERVER_URL = '';
+    let clave = '';
+    let cargando = false;
+    let ultimoEstado = null;
+    let serverOffset = 0;
+    let ultimoChequeoConfig = 0;
+
+    const $ = (id) => document.getElementById(id);
+
+    function pintarChip(texto, clase) {
+      const chip = $('chip');
+      chip.textContent = texto;
+      chip.className = 'chip' + (clase ? ' ' + clase : '');
+    }
+
+    async function resolverServidor() {
+      let ultimoError = null;
+      for (const url of CONFIG_URLS) {
+        try {
+          const r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const cfg = await r.json();
+          const server = String((cfg && cfg.server_url) || '').trim().replace(/\/+$/, '');
+          if (!/^https?:\/\//i.test(server)) throw new Error('server_url no válida');
+          SERVER_URL = server;
+          localStorage.setItem(LS_SERVER, SERVER_URL);
+          ultimoChequeoConfig = Date.now();
+          $('serverInfo').textContent = 'Servidor actual: ' + SERVER_URL.replace(/^https?:\/\//, '')
+            + (cfg.actualizado ? ' · Config.json ' + String(cfg.actualizado).replace('T', ' ').slice(0, 16) : '');
+          return true;
+        } catch (e) {
+          ultimoError = e;
+        }
+      }
+      const cache = localStorage.getItem(LS_SERVER) || '';
+      if (/^https?:\/\//i.test(cache)) {
+        SERVER_URL = cache.replace(/\/+$/, '');
+        $('serverInfo').textContent = 'Servidor guardado: ' + SERVER_URL.replace(/^https?:\/\//, '') + ' · no se pudo leer Config.json';
+        return true;
+      }
+      $('serverInfo').textContent = 'No se pudo leer Config.json ni hay servidor guardado.';
+      return false;
+    }
+
+    function hace(ts) {
+      if (!ts) return '-';
+      const ahora = Date.now() + serverOffset;
+      const s = Math.max(0, Math.floor((ahora - ts) / 1000));
+      if (s < 60) return 'hace ' + s + ' s';
+      if (s < 3600) return 'hace ' + Math.floor(s / 60) + ' min';
+      if (s < 86400) return 'hace ' + Math.floor(s / 3600) + ' h';
+      return 'hace ' + Math.floor(s / 86400) + ' d';
+    }
+
+    function dos(n) { return String(n).padStart(2, '0'); }
+
+    function hora(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return dos(d.getHours()) + ':' + dos(d.getMinutes()) + ':' + dos(d.getSeconds());
+    }
+
+    function segundos(s) {
+      s = Math.max(0, Math.floor(Number(s) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      if (m >= 60) return Math.floor(m / 60) + ':' + dos(m % 60) + ':' + dos(r);
+      return dos(m) + ':' + dos(r);
+    }
+
+    function bytes(n) {
+      const v = Number(n) || 0;
+      if (v < 1024) return v + ' B';
+      if (v < 1048576) return (v / 1024).toFixed(1) + ' KB';
+      if (v < 1073741824) return (v / 1048576).toFixed(1) + ' MB';
+      return (v / 1073741824).toFixed(2) + ' GB';
+    }
+
+    function duracion(s) {
+      s = Math.max(0, Math.floor(Number(s) || 0));
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      if (d > 0) return d + ' d ' + h + ' h ' + m + ' min';
+      if (h > 0) return h + ' h ' + m + ' min';
+      if (m > 0) return m + ' min ' + r + ' s';
+      return r + ' s';
+    }
+
+    function tituloCapitulo(key) {
+      const k = Number(key) || 0;
+      if (k <= 0) return 'Sin reproducción';
+      if (TITULOS_CAP[k]) return 'Cap. ' + k + ' · ' + TITULOS_CAP[k];
+      return 'Capítulo ' + k;
+    }
+
+    function tituloArchivo(archivo) {
+      const base = String(archivo || '').split('/').pop();
+      let m;
+      if ((m = /^cap\s*\.?\s*(\d+)\.mp4$/i.exec(base))) return 'T1 · episodio ' + Number(m[1]);
+      if ((m = /^KS-T2-(\d+)/i.exec(base))) return 'T2 · episodio ' + Number(m[1]);
+      if ((m = /^KS-T3-(\d+)/i.exec(base))) return 'T3 · episodio ' + Number(m[1]);
+      if ((m = /^KS-ESP-(\d+)/i.exec(base))) return 'Especial · ' + Number(m[1]);
+      if (/^peli2\.mp4$/i.test(base)) return 'Película live action 2';
+      if (/^peli1\.mp4$/i.test(base)) return 'Película live action 1';
+      return base || 'Archivo';
+    }
+
+    function nodo(tag, clase, texto) {
+      const el = document.createElement(tag);
+      if (clase) el.className = clase;
+      if (texto !== undefined && texto !== null) el.textContent = String(texto);
+      return el;
+    }
+
+    function vacio(contenedor, texto) {
+      contenedor.textContent = '';
+      contenedor.appendChild(nodo('div', 'empty', texto));
+    }
+
+    function mostrarLogin(mensaje) {
+      $('panel').hidden = true;
+      $('loginCard').hidden = false;
+      $('btnRefresh').hidden = true;
+      $('btnLogout').hidden = true;
+      const err = $('loginError');
+      if (mensaje) { err.textContent = mensaje; err.hidden = false; }
+      else { err.hidden = true; err.textContent = ''; }
+      $('clave').value = '';
+    }
+
+    function cerrarSesion(mensaje) {
+      clave = '';
+      try { sessionStorage.removeItem(SS_KEY); } catch (e) {}
+      ultimoEstado = null;
+      pintarChip('Sin sesión', '');
+      mostrarLogin(mensaje || '');
+    }
+
+    async function pedirEstado() {
+      if (!clave || cargando) return;
+      cargando = true;
+      const inicio = performance.now();
+      const ctrl = new AbortController();
+      const tempo = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const r = await fetch(SERVER_URL + '/api/admin/estado', {
+          method: 'GET',
+          cache: 'no-store',
+          headers: { 'Accept': 'application/json', 'X-Admin-Key': clave },
+          signal: ctrl.signal
+        });
+        clearTimeout(tempo);
+        const latencia = Math.round(performance.now() - inicio);
+        if (r.status === 401) {
+          cerrarSesion('Clave de administrador rechazada.');
+          return;
+        }
+        if (!r.ok) {
+          let detalle = 'HTTP ' + r.status;
+          try { const e = await r.json(); if (e && e.error) detalle = e.error; } catch (ignored) {}
+          throw new Error(detalle);
+        }
+        const d = await r.json();
+        if (!d || !d.ok) throw new Error('Respuesta no válida del servidor');
+        d._latencia = latencia;
+        serverOffset = Number(d.ts || Date.now()) - Date.now();
+        ultimoEstado = d;
+        pintarChip('Servidor conectado', 'verde');
+        pintarEstado(d);
+      } catch (e) {
+        clearTimeout(tempo);
+        pintarChip('Sin conexión', 'rojo');
+        if (ultimoEstado) {
+          $('estadoDetalle').textContent = 'No se pudo actualizar: ' + (e && e.message ? e.message : 'sin conexión') + ' · se muestran los últimos datos.';
+        } else {
+          $('estadoPrincipal').textContent = 'Conectados ahora: -';
+          $('estadoDetalle').textContent = 'Sin conexión con el servidor: ' + (e && e.message ? e.message : 'error desconocido');
+          vacio($('activos'), 'Sin datos todavía.');
+          vacio($('salas'), 'Sin datos todavía.');
+          vacio($('viendo'), 'Sin datos todavía.');
+          vacio($('eventos'), 'Sin datos todavía.');
+        }
+        if (Date.now() - ultimoChequeoConfig > 20000) {
+          const ok = await resolverServidor();
+          if (ok) setTimeout(() => { if (clave) pedirEstado(); }, 0);
+        }
+      } finally {
+        cargando = false;
+      }
+    }
+
+    function pintarEstado(d) {
+      $('estadoPrincipal').textContent = 'Conectados ahora: ' + (d.conectados || 0);
+      const partes = [
+        'En salas: ' + (d.usuarios || 0),
+        'Salas activas: ' + (d.salas || 0) + '/' + (d.maxSalas || 0),
+        'Conexiones en vivo: ' + (d.sse || 0),
+        'Latencia: ' + d._latencia + ' ms'
+      ];
+      $('estadoDetalle').textContent = partes.join(' · ');
+
+      const metricas = $('metricas');
+      metricas.textContent = '';
+      const items = [
+        ['Versión', d.version || '-'],
+        ['Conectados', d.conectados || 0],
+        ['En salas', d.usuarios || 0],
+        ['Salas activas', (d.salas || 0) + ' / ' + (d.maxSalas || 0)],
+        ['Conexiones SSE', d.sse || 0],
+        ['Ranking', d.ranking || 0],
+        ['Memoria', (d.rssMb || 0) + ' MB'],
+        ['Disco libre', d.discoLibreMb >= 0 ? d.discoLibreMb + ' MB' : '-'],
+        ['Uptime', duracion(d.uptime)],
+        ['Respaldo', d.respaldo || 'pendiente']
+      ];
+      for (const [k, v] of items) {
+        const m = nodo('div', 'metric');
+        m.appendChild(nodo('div', 'k', k));
+        m.appendChild(nodo('div', 'v', v));
+        metricas.appendChild(m);
+      }
+      pintarActivos(d.activos);
+      pintarSalas(d.listaSalas);
+      pintarViendo(d.viendo);
+      pintarEventos(d.eventos);
+      pintarHistorial(d.avisos);
+    }
+
+    function pintarActivos(lista) {
+      const box = $('activos');
+      box.textContent = '';
+      if (!Array.isArray(lista) || lista.length === 0) {
+        vacio(box, 'No hay usuarios activos en la app en este momento.');
+        return;
+      }
+      const limite = Math.min(lista.length, 30);
+      for (let i = 0; i < limite; i++) {
+        const u = lista[i] || {};
+        const row = nodo('div', 'row');
+        const titulo = nodo('div', 'titulo');
+        let nombre = String(u.nombre || '').trim();
+        if (!nombre) nombre = u.idCorto ? 'Usuario ' + u.idCorto : 'Usuario';
+        titulo.appendChild(document.createTextNode(nombre));
+        const tipo = String(u.tipo || '');
+        let etiqueta = 'En la app';
+        let clase = 'inicio';
+        if (tipo === 'anime') { etiqueta = 'Viendo anime'; clase = 'anime'; }
+        else if (tipo === 'manga') { etiqueta = 'Leyendo manga'; clase = 'manga'; }
+        titulo.appendChild(nodo('span', 'badge ' + clase, etiqueta));
+        row.appendChild(titulo);
+
+        let detalle = String(u.detalle || '').trim();
+        if (tipo === 'inicio') {
+          detalle = detalle ? 'Navegando: ' + detalle : 'Navegando en la app';
+        } else if (!detalle) {
+          detalle = tipo === 'anime' ? 'Reproduciendo anime' : tipo === 'manga' ? 'Leyendo manga' : tipo;
+        }
+        row.appendChild(nodo('div', 'detalle', detalle));
+        row.appendChild(nodo('div', 'meta', hace(u.ts)));
+        box.appendChild(row);
+      }
+      if (lista.length > limite) box.appendChild(nodo('div', 'meta', 'Y ' + (lista.length - limite) + ' usuarios más.'));
+    }
+
+    function pintarSalas(lista) {
+      const box = $('salas');
+      box.textContent = '';
+      if (!Array.isArray(lista) || lista.length === 0) {
+        vacio(box, 'No hay salas activas en este momento.');
+        return;
+      }
+      const limite = Math.min(lista.length, 20);
+      for (let i = 0; i < limite; i++) {
+        const s = lista[i] || {};
+        const card = nodo('div', 'room');
+        const head = nodo('div', 'room-head');
+        head.appendChild(nodo('div', 'room-code', String(s.codigo || '-').toUpperCase()));
+        const estado = nodo('span', 'badge', (s.ocupados || 0) + '/' + (s.cupo || 0) + (s.publica ? ' · pública' : s.conClave ? ' · con clave' : ' · privada'));
+        head.appendChild(estado);
+        card.appendChild(head);
+
+        const sub = [];
+        if (s.enVivo > 0) sub.push(s.enVivo + ' en vivo');
+        if (s.anfitrion) sub.push('Anfitrión: ' + s.anfitrion);
+        card.appendChild(nodo('div', 'room-sub', sub.join(' · ') || 'Sala activa'));
+
+        if (s.titulo) card.appendChild(nodo('div', 'room-line', s.titulo));
+
+        const cap = Number(s.capIdx) || 0;
+        if (cap > 0) {
+          const linea = nodo('div', 'room-line');
+          linea.appendChild(document.createTextNode((s.reproduciendo ? 'Viendo ahora: ' : 'En pausa: ') + tituloCapitulo(cap)));
+          if (Number(s.posicion) > 0) linea.appendChild(document.createTextNode(' · ' + segundos(s.posicion)));
+          card.appendChild(linea);
+        } else {
+          card.appendChild(nodo('div', 'room-line', 'Sin reproducción activa'));
+        }
+
+        if (s.cuenta && Number(s.cuenta.restanteMs) > 0) {
+          card.appendChild(nodo('div', 'room-line',
+            'Cuenta regresiva: ' + Math.ceil(Number(s.cuenta.restanteMs) / 1000) + ' s para ' + tituloCapitulo(s.cuenta.capIdx)));
+        }
+        if (Array.isArray(s.cola) && s.cola.length > 0) {
+          const titulos = s.cola.slice(0, 4).map((k) => tituloCapitulo(k)).filter(Boolean);
+          if (titulos.length) {
+            let txt = 'Cola: ' + titulos.join(' -> ');
+            if (s.cola.length > 4) txt += ' y ' + (s.cola.length - 4) + ' más';
+            card.appendChild(nodo('div', 'room-line', txt));
+          }
+        }
+        if (s.quiz) {
+          const fase = s.quiz.fase === 'resultado' ? 'mostrando resultado' : 'en pregunta';
+          card.appendChild(nodo('div', 'room-line', 'Quiz: ' + (s.quiz.indice || 1) + '/' + (s.quiz.total || 0) + ' · ' + fase));
+        }
+        const extras = [];
+        if (Number(s.votos) > 0) extras.push('Votos para cambiar de capítulo: ' + s.votos);
+        if (Number(s.listos) > 0) extras.push('Listos para reproducir: ' + s.listos + '/' + (s.ocupados || 0));
+        if (extras.length) card.appendChild(nodo('div', 'room-line', extras.join(' · ')));
+
+        if (Array.isArray(s.usuarios) && s.usuarios.length > 0) {
+          const ul = nodo('ul', 'users');
+          const maxU = Math.min(s.usuarios.length, 12);
+          for (let j = 0; j < maxU; j++) {
+            const u = s.usuarios[j] || {};
+            const nombre = String(u.nombre || '').trim();
+            if (!nombre) continue;
+            const marcas = [];
+            if (u.anfitrion) marcas.push('anfitrión');
+            else if (u.moderador) marcas.push('co-anfitrión');
+            if (u.listo) marcas.push('listo');
+            if (u.voz) marcas.push('voz');
+            if (u.silenciado) marcas.push('silenciado');
+            marcas.push(u.enVivo ? 'en vivo' : 'sin conexión');
+            if (Number(u.unidoEn) > 0) marcas.push('unido ' + hace(u.unidoEn));
+            ul.appendChild(nodo('li', '', '- ' + nombre + ' (' + marcas.join(', ') + ')'));
+          }
+          if (s.usuarios.length > maxU) ul.appendChild(nodo('li', '', '- y ' + (s.usuarios.length - maxU) + ' usuarios más'));
+          card.appendChild(ul);
+        }
+
+        if (s.ultimoMensaje && String(s.ultimoMensaje.texto || '').trim()) {
+          const de = String(s.ultimoMensaje.de || '').trim();
+          let txt = 'Último mensaje';
+          if (s.ultimoMensaje.sistema || !de) txt += ': ' + s.ultimoMensaje.texto;
+          else txt += ' de ' + de + ': ' + s.ultimoMensaje.texto;
+          if (Number(s.ultimoMensaje.ts) > 0) txt += ' (' + hace(s.ultimoMensaje.ts) + ')';
+          card.appendChild(nodo('div', 'room-sub', txt));
+        }
+        if (Number(s.ultimaActividad) > 0) {
+          card.appendChild(nodo('div', 'room-sub', 'Última actividad: ' + hace(s.ultimaActividad)));
+        }
+        box.appendChild(card);
+      }
+      if (lista.length > limite) box.appendChild(nodo('div', 'meta', 'Y ' + (lista.length - limite) + ' salas más.'));
+    }
+
+    function pintarViendo(lista) {
+      const box = $('viendo');
+      box.textContent = '';
+      if (!Array.isArray(lista) || lista.length === 0) {
+        vacio(box, 'No hay transmisiones de video activas en este momento.');
+        return;
+      }
+      const limite = Math.min(lista.length, 15);
+      for (let i = 0; i < limite; i++) {
+        const v = lista[i] || {};
+        const row = nodo('div', 'row');
+        row.appendChild(nodo('div', 'titulo', tituloArchivo(v.archivo)));
+        const det = [];
+        det.push((Number(v.clientes) || 0) + ((Number(v.clientes) || 0) === 1 ? ' cliente' : ' clientes'));
+        if (Number(v.bytes) > 0) det.push(bytes(v.bytes));
+        if (Number(v.ultimaActividad) > 0) det.push(hace(v.ultimaActividad));
+        row.appendChild(nodo('div', 'detalle', det.join(' · ')));
+        if (v.archivo) row.appendChild(nodo('div', 'meta', v.archivo));
+        box.appendChild(row);
+      }
+      if (lista.length > limite) box.appendChild(nodo('div', 'meta', 'Y ' + (lista.length - limite) + ' transmisiones más.'));
+    }
+
+    function pintarEventos(lista) {
+      const box = $('eventos');
+      box.textContent = '';
+      if (!Array.isArray(lista) || lista.length === 0) {
+        vacio(box, 'Sin actividad reciente.');
+        return;
+      }
+      const limite = Math.min(lista.length, 20);
+      let visibles = 0;
+      for (let i = 0; i < limite; i++) {
+        const ev = lista[i] || {};
+        const texto = String(ev.texto || '').trim();
+        if (!texto) continue;
+        const row = nodo('div', 'row');
+        row.appendChild(nodo('div', 'detalle', texto));
+        if (Number(ev.ts) > 0) row.appendChild(nodo('div', 'meta', hora(ev.ts) + ' · ' + hace(ev.ts)));
+        box.appendChild(row);
+        visibles++;
+      }
+      if (!visibles) vacio(box, 'Sin actividad reciente.');
+    }
+
+    function pintarHistorial(lista) {
+      const box = $('historial');
+      box.textContent = '';
+      if (!Array.isArray(lista) || lista.length === 0) {
+        vacio(box, 'Todavía no has enviado avisos.');
+        return;
+      }
+      const limite = Math.min(lista.length, 10);
+      for (let i = 0; i < limite; i++) {
+        const a = lista[i] || {};
+        const row = nodo('div', 'row');
+        row.appendChild(nodo('div', 'titulo', '#' + (a.id || '?') + ' · ' + (a.titulo || 'Love is War')));
+        row.appendChild(nodo('div', 'detalle aviso-texto', a.texto || ''));
+        if (Number(a.ts) > 0) row.appendChild(nodo('div', 'meta', hace(a.ts)));
+        box.appendChild(row);
+      }
+    }
+
+    async function iniciarSesion(ev) {
+      ev.preventDefault();
+      const valor = $('clave').value.trim();
+      if (!valor) return;
+      clave = valor;
+      try { sessionStorage.setItem(SS_KEY, clave); } catch (e) {}
+      $('loginError').hidden = true;
+      if (!SERVER_URL && !(await resolverServidor())) {
+        mostrarLogin('No se pudo resolver la URL del servidor.');
+        return;
+      }
+      $('loginCard').hidden = true;
+      $('panel').hidden = false;
+      $('btnRefresh').hidden = false;
+      $('btnLogout').hidden = false;
+      pintarChip('Conectando…', '');
+      await pedirEstado();
+      if (!clave) return;
+      if (!ultimoEstado) {
+        // La clave pudo ser válida pero falló la red; se mantiene el panel visible.
+        pintarChip('Sin conexión', 'rojo');
+      }
+    }
+
+    async function enviarAviso(ev) {
+      ev.preventDefault();
+      const texto = $('avisoTexto').value.trim();
+      if (!texto) return;
+      const titulo = $('avisoTitulo').value.trim() || 'Love is War';
+      if (!confirm('¿Enviar este aviso a todos los usuarios?')) return;
+      const btn = $('btnEnviarAviso');
+      btn.disabled = true;
+      $('avisoEstado').textContent = 'Enviando…';
+      try {
+        const r = await fetch(SERVER_URL + '/api/admin/notificar', {
+          method: 'POST',
+          cache: 'no-store',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-Admin-Key': clave
+          },
+          body: JSON.stringify({ titulo: titulo, texto: texto })
+        });
+        if (r.status === 401) {
+          cerrarSesion('Clave de administrador rechazada.');
+          return;
+        }
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error((d && d.error) || ('HTTP ' + r.status));
+        $('avisoEstado').textContent = 'Aviso #' + d.id + ' enviado.';
+        $('avisoTexto').value = '';
+        pedirEstado();
+      } catch (e) {
+        $('avisoEstado').textContent = 'No se pudo enviar: ' + (e && e.message ? e.message : 'error desconocido');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function iniciar() {
+      $('loginForm').addEventListener('submit', iniciarSesion);
+      $('avisoForm').addEventListener('submit', enviarAviso);
+      $('btnRefresh').addEventListener('click', async () => {
+        await resolverServidor();
+        await pedirEstado();
+      });
+      $('btnLogout').addEventListener('click', () => cerrarSesion(''));
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && clave) pedirEstado();
+      });
+
+      const configOk = await resolverServidor();
+      if (!configOk) pintarChip('Config no disponible', 'rojo');
+      else pintarChip('Listo para entrar', '');
+
+      try { clave = sessionStorage.getItem(SS_KEY) || ''; } catch (e) { clave = ''; }
+      if (clave && SERVER_URL) {
+        $('loginCard').hidden = true;
+        $('panel').hidden = false;
+        $('btnRefresh').hidden = false;
+        $('btnLogout').hidden = false;
+        await pedirEstado();
+        if (!clave) {
+          // clave rechazada: mostrarLogin ya se encargó
+        }
+      } else {
+        mostrarLogin('');
+      }
+
+      setInterval(() => {
+        if (clave && !document.hidden) pedirEstado();
+      }, 5000);
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
