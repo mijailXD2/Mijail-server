@@ -1,5 +1,5 @@
 {
-  "server_url": "https://b68f2f6c70efde.app.lhr.life",
+  "server_url": "https://greater-pavilion-dts-recorders.trycloudflare.com",
   "server_version": "2.4",
   "min_app_code": 47,
   "mantenimiento": false,
@@ -13,5 +13,5 @@
     "sha256": true,
     "manga": true
   },
-  "actualizado": "2027-01-02T17:06:56.557Z"
+  "actualizado": "2027-01-02T17:07:55.485Z"
 }
